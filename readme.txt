@@ -133,6 +133,7 @@ Categorized, and sorted alphabetically
 - [GetTerms](https://getterms.io/consent-manager/).
 - [HandL UTM Grabber](https://wordpress.org/plugins/handl-utm-grabber/).
 - [iubenda | All-in-one Compliance](https://wordpress.org/plugins/iubenda-cookie-law-solution/).
+- [LandexHub Consent](https://wordpress.org/plugins/landexhub-consent/).
 - [Lawwwing](https://wordpress.org/plugins/ibamu/).
 - [Pressidium Cookie Consent](https://wordpress.org/plugins/pressidium-cookie-consent/).
 - [TrustArc Cookie Consent Manager](https://wordpress.org/plugins/trustarc-cookie-consent-manager/)
