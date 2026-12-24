@@ -146,6 +146,7 @@ Categorized, and sorted alphabetically
 - [Burst Statistics](https://wordpress.org/plugins/burst-statistics/).
 - [Google Site Kit](https://wordpress.org/plugins/google-site-kit/).
 - [HandL UTM Grabber](https://wordpress.org/plugins/handl-utm-grabber/).
+- [Maps Marker Pro](https://www.mapsmarker.com/).
 - [Pixel Manager for WooCommerce](https://wordpress.org/plugins/woocommerce-google-adwords-conversion-tracking-tag/).
 - [Woo](https://wordpress.org/plugins/woocommerce/).
 - [WP Statistics](https://wordpress.org/plugins/wp-statistics/).
