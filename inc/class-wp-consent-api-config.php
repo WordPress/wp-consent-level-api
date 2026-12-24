@@ -57,14 +57,33 @@ if ( ! class_exists( 'WP_Consent_API_Config' ) ) {
 		/**
 		 * Get default filterable cookie prefix.
 		 *
+		 * The consent cookies are set on path '/'. On a subdirectory multisite
+		 * all sites share one domain, so a shared cookie name would apply a
+		 * choice made on one site to every other site. Sites that are not the
+		 * main site and have a path other than '/' therefore get the prefix
+		 * 'wp_consent_{blog_id}'. Single sites, the main site, subdomain sites
+		 * and mapped domains keep 'wp_consent'. A network that wants one
+		 * consent for all sites can return 'wp_consent' from the
+		 * 'wp_consent_cookie_prefix' filter.
+		 *
 		 * @since 1.0.2
+		 * @since 2.1.1 The default prefix is site-specific on subdirectory multisite sites.
 		 *
 		 * @return string
 		 */
 		public function consent_cookie_prefix(): string {
+			$prefix = 'wp_consent';
+
+			if ( is_multisite() && ! is_main_site() ) {
+				$site = get_site();
+				if ( $site instanceof WP_Site && '/' !== $site->path ) {
+					$prefix = 'wp_consent_' . get_current_blog_id();
+				}
+			}
+
 			return apply_filters(
 				'wp_consent_cookie_prefix',
-				'wp_consent'
+				$prefix
 			);
 		}
 
