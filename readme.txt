@@ -276,6 +276,9 @@ Preferences:
 Cookies or any other form of local storage that can not be seen as statistics, statistics-anonymous, marketing or functional, and where the technical storage or access is necessary for the legitimate purpose of storing preferences.
 
 == Changelog ==
+= 2.1.1 =
+Fix: on subdirectory multisite installs, consent given on one site was applied to every other site. The consent cookies of sites with their own path now use the prefix wp_consent_{blog_id}. Consent stored earlier on those sites is no longer read, so visitors are asked again. To share consent across the network again, return 'wp_consent' from the wp_consent_cookie_prefix filter.
+
 = 2.1.0 =
 Change: internally unused wp_set_cookie() function dropped in favor of upcoming WordPress core wp_set_cookie() function.
 
