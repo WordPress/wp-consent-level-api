@@ -144,6 +144,7 @@ Categorized, and sorted alphabetically
 - [AddToAny](https://wordpress.org/plugins/add-to-any/).
 - [AFL UTM Tracker Plugin](https://www.appfromlab.com/product/woocommerce-utm-tracker-plugin/).
 - [Burst Statistics](https://wordpress.org/plugins/burst-statistics/).
+- [Dealroot](https://wordpress.org/plugins/dealroot/).
 - [Google Site Kit](https://wordpress.org/plugins/google-site-kit/).
 - [HandL UTM Grabber](https://wordpress.org/plugins/handl-utm-grabber/).
 - [Pixel Manager for WooCommerce](https://wordpress.org/plugins/woocommerce-google-adwords-conversion-tracking-tag/).
