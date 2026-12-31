@@ -284,6 +284,8 @@ Cookies or any other form of local storage that can not be seen as statistics, s
 = 2.1.1 =
 Fix: on subdirectory multisite installs, consent given on one site was applied to every other site. The consent cookies of sites with their own path now use the prefix wp_consent_{blog_id}. A denial stored earlier is still respected. Visitors who accepted earlier count as not having consented on those sites until their consent management plugin passes on their choice again. To share consent across the network again, return 'wp_consent' from the wp_consent_cookie_prefix filter.
 
+Fix: a service choice stored by PHP was not read by the JavaScript functions.
+
 = 2.1.0 =
 Change: internally unused wp_set_cookie() function dropped in favor of upcoming WordPress core wp_set_cookie() function.
 
