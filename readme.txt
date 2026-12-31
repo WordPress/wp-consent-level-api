@@ -290,6 +290,7 @@ Cookies or any other form of local storage that can not be seen as statistics, s
 * Change: the JavaScript event `wp_consent_api_status_change_service` fires only when the choice for a service changes, like the PHP action
 * Improvement: the plugin disables itself when WordPress core has the Consent API
 * Improvement: escape plugin names in the Site Health test
+* Fix: the Site Health test includes network-activated plugins on multisite
 
 = 2.1.1 =
 Fix: on subdirectory multisite installs, consent given on one site was applied to every other site. The consent cookies of sites with their own path now use the prefix wp_consent_{blog_id}. A denial stored earlier is still respected. Visitors who accepted earlier count as not having consented on those sites until their consent management plugin passes on their choice again. To share consent across the network again, return 'wp_consent' from the wp_consent_cookie_prefix filter.

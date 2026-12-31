@@ -69,3 +69,14 @@ for ( const [ writer, value ] of [ [ 'PHP', encodeURIComponent( '{"maps":false,"
 		expect( ( await php( [ [ 'wp_has_service_consent', 'maps' ] ], { url: TWO, type: 'optout' } ) ).results ).toEqual( [ true ] );
 	} );
 }
+
+test( 'Site Health checks network-activated plugins', async ( { php } ) => {
+	const health = async ( plugins, network, filters ) => ( await php( [ [ 'wpca_test_site_health', plugins, network ] ], { url: MULTI, filters } ) ).results[ 0 ];
+	const own = 'wp-consent-api/wp-consent-api.php';
+	expect( await health( [], [ own ] ) ).toMatchObject( { status: 'good', actions: '' } );
+	expect( await health( [], [ own, 'a/a.php' ], { 'wp_consent_api_registered_a/a.php': true } ) ).toMatchObject( { status: 'good' } );
+	const result = await health( [ 'a/a.php', 'b/b.php' ], [ own, 'b/b.php', 'c/c.php' ] );
+	expect( result.status ).toBe( 'recommended' );
+	expect( result.actions.match( /\w\/\w\.php/g ) ).toEqual( [ 'a/a.php', 'b/b.php', 'c/c.php' ] );
+	expect( result.actions ).not.toContain( own );
+} );
