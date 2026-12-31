@@ -4,7 +4,7 @@
 
 Please do not report a vulnerability in a public issue or pull request.
 
-Report it through the [WordPress program on HackerOne](https://hackerone.com/wordpress), and mention that it concerns the WP Consent API plugin. Include the plugin version, the steps to reproduce it and what an attacker can do with it.
+Email it to the maintainer of this plugin at [rogier@lankhor.st](mailto:rogier@lankhor.st), with "WP Consent API" in the subject. Include the plugin version, the steps to reproduce it and what an attacker can do with it.
 
 ## Supported versions
 
