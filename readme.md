@@ -18,6 +18,8 @@ Description
 -----------
 Consent API to read and register the current consent category, allowing consent management plugins and other plugins to work together, improving compliancy.
 
+**Documentation:** see the [wiki](https://github.com/WordPress/wp-consent-level-api/wiki). Its source is in [docs/wiki](docs/wiki).
+
 What problem does this plugin solve?
 ------------------------------------
 Currently it is possibly for a consent management plugin to block third party services like Facebook, Google Maps, Twitter, etc. But if a WordPress plugin places a PHP cookie, a consent management plugin cannot prevent this.
@@ -143,8 +145,7 @@ function my_set_consenttype($consenttype){
 //filter consent categories types, example: remove the preferences category
 add_filter( 'wp_consent_categories', 'my_set_consentcategories' , 10, 1 );
 function my_set_consentcategories($consentcategories){
-  unset($consentcategories['preferences']);
-  return $consentcategories;
+  return array_values( array_diff( $consentcategories, array( 'preferences' ) ) );
 }
 ```
 
