@@ -10,7 +10,7 @@ Whether there is consent for a [category](Consent-Categories). `$requested_by` i
 
 ### `wp_set_consent( string $category, string $value ): void`
 
-Stores `allow` or `deny`. It sends a cookie, so call it before any output. The new value can be read from the next request on, not in the same one. PHP fires no action for this change.
+Stores `allow` or `deny`. It sends a cookie, so call it before any output. The new value can be read from the next request on, not in the same one. A change fires the [`wp_consent_api_status_change`](Filters-and-Actions) action. Since 2.2.0 an invalid value is ignored; before, it removed the stored choice.
 
 ### `wp_get_consent_type(): string`
 
@@ -73,3 +73,5 @@ Lifetime of the consent cookies in days.
 | `wp_validate_consent_value( string $value )` | `''` |
 | `wp_validate_consent_category( string $category )` | `'functional'` |
 | `wp_validate_consent_service( string $service )` | The sanitized name |
+
+Functions that are not on this page are internal. See [API stability](API-Stability).

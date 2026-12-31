@@ -56,7 +56,7 @@ add_action( 'wp_consent_api_status_change_service', function ( $service, $consen
 }, 10, 2 );
 ```
 
-The PHP action runs only for a change made in PHP, and the JavaScript event only for a change made in JavaScript. In JavaScript the event also fires when the value stays the same.
+The PHP action runs only for a change made in PHP, and the JavaScript event only for a change made in JavaScript. Both fire only when the choice changes. Before 2.2.0, the JavaScript event also fired when it stayed the same.
 
 ## Service names
 

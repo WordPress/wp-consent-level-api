@@ -22,7 +22,7 @@
  * Plugin Name:       WP Consent API
  * Plugin URI:        https://wordpress.org/plugins/wp-consent-api
  * Description:       Consent Level API to read and register the current consent level for cookie management and improving compliance with privacy laws.
- * Version:           2.1.1
+ * Version:           2.2.0
  * Author:            WordPress Contributors
  * Author URI:        https://github.com/WordPress/wp-consent-level-api
  * Requires at least: 5.0

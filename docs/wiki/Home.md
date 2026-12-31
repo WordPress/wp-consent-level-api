@@ -20,6 +20,7 @@ The API does not show a banner and does not block scripts. It needs a consent ma
 - [JavaScript functions and events](JavaScript-Functions-and-Events)
 - [Filters and actions](Filters-and-Actions)
 - [Cookies and multisite](Cookies-and-Multisite)
+- [API stability](API-Stability)
 - [FAQ](FAQ)
 
 ## Links

@@ -41,8 +41,11 @@ for ( const [ file, params ] of [ [ 'wp-consent-api.js', { wpca_src: 1 } ], [ 'w
 				window.wp_set_consent( 'marketing', 'invalid' );
 				window.wp_set_consent( 'marketing', 'deny' );
 				window.wp_set_service_consent( 'maps', true );
+				window.wp_set_service_consent( 'maps', true );
+				window.wp_set_service_consent( 'maps', false );
 			} );
-			expect( await page.evaluate( () => window.events ) ).toEqual( [ [ 'marketing', 'allow' ], [ 'marketing', 'deny' ], [ 'maps', true ] ] );
+			expect( await page.evaluate( () => window.events ) )
+				.toEqual( [ [ 'marketing', 'allow' ], [ 'marketing', 'deny' ], [ 'maps', true ], [ 'maps', false ] ] );
 		} );
 
 		test( 'service consent', async ( { open, page } ) => {

@@ -16,7 +16,7 @@ Look at the purpose, not at the function. "Store the IP address" is a function. 
 
 ## Unknown categories
 
-In PHP, a category that is not in the list is treated as `functional`. JavaScript does not check the name: it looks for a cookie with that name. Use the exact names above.
+In PHP, a category that is not in the list is treated as `functional`. Since 2.2.0 developers get a notice about this when `WP_DEBUG` is on. JavaScript does not check the name: it looks for a cookie with that name. Use the exact names above.
 
 ## Changing the list
 
