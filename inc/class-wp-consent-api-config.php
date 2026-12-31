@@ -57,15 +57,84 @@ if ( ! class_exists( 'WP_Consent_API_Config' ) ) {
 		/**
 		 * Get default filterable cookie prefix.
 		 *
+		 * The consent cookies are set on path '/'. On a subdirectory multisite
+		 * all sites share one domain, so a shared cookie name would apply a
+		 * choice made on one site to every other site. Sites that are not the
+		 * main site and have a path other than '/' therefore get the prefix
+		 * 'wp_consent_{blog_id}'. Single sites, the main site, subdomain sites
+		 * and mapped domains keep 'wp_consent'. A network that wants one
+		 * consent for all sites can return 'wp_consent' from the
+		 * 'wp_consent_cookie_prefix' filter.
+		 *
+		 * The prefix belongs to the site the visitor requested, so it does not
+		 * change inside switch_to_blog().
+		 *
 		 * @since 1.0.2
+		 * @since 2.1.1 The default prefix is site-specific on subdirectory multisite sites.
 		 *
 		 * @return string
 		 */
 		public function consent_cookie_prefix(): string {
 			return apply_filters(
 				'wp_consent_cookie_prefix',
-				'wp_consent'
+				$this->default_cookie_prefix()
 			);
+		}
+
+		/**
+		 * Get the prefix that this site used before it got a site-specific one.
+		 *
+		 * Used to keep honoring a denial that was stored before 2.1.1.
+		 *
+		 * @since 2.1.1
+		 *
+		 * @return string The shared prefix, or an empty string if this site does not use the site-specific default prefix.
+		 */
+		public function legacy_cookie_prefix(): string {
+			$default_prefix = $this->default_cookie_prefix();
+
+			if ( 'wp_consent' === $default_prefix || $this->consent_cookie_prefix() !== $default_prefix ) {
+				return '';
+			}
+
+			return 'wp_consent';
+		}
+
+		/**
+		 * Get the cookie prefix for the requested site, before filtering.
+		 *
+		 * @since 2.1.1
+		 *
+		 * @return string
+		 */
+		private function default_cookie_prefix(): string {
+			if ( ! is_multisite() ) {
+				return 'wp_consent';
+			}
+
+			$site_id = $this->requested_site_id();
+			$site    = get_site( $site_id );
+			if ( is_main_site( $site_id ) || ! $site instanceof WP_Site || '/' === $site->path ) {
+				return 'wp_consent';
+			}
+
+			return 'wp_consent_' . $site_id;
+		}
+
+		/**
+		 * Get the ID of the site the visitor requested, also inside switch_to_blog().
+		 *
+		 * @since 2.1.1
+		 *
+		 * @return int
+		 */
+		private function requested_site_id(): int {
+			// The first entry of the stack is the site that was active before the first switch.
+			if ( ms_is_switched() && ! empty( $GLOBALS['_wp_switched_stack'] ) ) {
+				return (int) reset( $GLOBALS['_wp_switched_stack'] );
+			}
+
+			return get_current_blog_id();
 		}
 
 		/**

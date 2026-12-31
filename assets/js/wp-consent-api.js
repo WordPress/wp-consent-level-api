@@ -30,6 +30,9 @@ function wp_has_service_consent(service) {
 	}
 
 	if ( !consented_services.hasOwnProperty( service ) ){
+		if ( consent_api_has_legacy_service_denial( service ) ) {
+			return false;
+		}
 		//default to the category
 		const category = wp_get_service_category(service);
 		return wp_has_consent( category );
@@ -52,7 +55,7 @@ function wp_is_service_denied( service ) {
 	}
 
 	if ( !consented_services.hasOwnProperty( service ) ){
-		return false;
+		return consent_api_has_legacy_service_denial( service );
 	} else {
 		return !consented_services[service];
 	}
@@ -101,8 +104,9 @@ function wp_has_consent(category) {
         //if consent_type is not set, there's no consent management, we should return true to activate all cookies
         has_consent = true;
     } else if (consent_type.indexOf('optout') !== -1 && cookie_value === '') {
-        //if it's opt out and no cookie is set we should also return true
-		has_consent = true;
+        //if it's opt out and no cookie is set we should also return true,
+        //unless the visitor denied this category before the site got its own prefix
+		has_consent = !consent_api_has_legacy_denial(category);
     } else {
         //all other situations, return only true if value is allow
 		has_consent = (cookie_value === 'allow');
@@ -169,6 +173,43 @@ function consent_api_get_cookie(name) {
 
     //If we get to this point, that means the cookie wasn't found, we return an empty string.
     return "";
+}
+
+/**
+ * Check if a category was denied under the shared cookie prefix, used before this site got its own prefix.
+ * Only a denial is taken over: an 'allow' may have been given on another site.
+ *
+ * @param {string} category The consent category.
+ * @returns {boolean}
+ */
+function consent_api_has_legacy_denial(category) {
+	if ( !consent_api.legacy_cookie_prefix ) {
+		return false;
+	}
+	return consent_api_get_cookie(consent_api.legacy_cookie_prefix + '_' + category) === 'deny';
+}
+
+/**
+ * Check if a service was denied under the shared cookie prefix.
+ * A choice made on this site for the category of the service is newer, so it replaces the old denial.
+ *
+ * @param {string} service The service name.
+ * @returns {boolean}
+ */
+function consent_api_has_legacy_service_denial(service) {
+	if ( !consent_api.legacy_cookie_prefix ) {
+		return false;
+	}
+	if ( consent_api_get_cookie(consent_api.cookie_prefix + '_' + wp_get_service_category(service)) !== '' ) {
+		return false;
+	}
+	let services;
+	try {
+		services = JSON.parse(consent_api_get_cookie(consent_api.legacy_cookie_prefix + '_consented_services'));
+	} catch (e) {
+		return false;
+	}
+	return !!services && services.hasOwnProperty(service) && !services[service];
 }
 
 /**
