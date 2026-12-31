@@ -7,3 +7,10 @@ composer.lock
 
 node_modules
 .DS_Store
+
+# Playwright
+tests/e2e/.wp/
+tests/e2e/test-results/
+
+# Output of bin/package.sh
+/build/

@@ -1,0 +1,102 @@
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  code:
+    name: Code standards and static analysis
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+      - run: composer install --no-interaction --no-progress
+      - run: vendor/bin/phpcs -n -s *.php inc/
+      - run: vendor/bin/phpstan analyse --no-progress
+
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: bash bin/check-version.sh
+      - run: npm ci
+      - run: npm run build
+      - name: Check that the built files are committed
+        run: |
+          if ! git diff --exit-code --stat -- assets; then
+            echo "::error::Run 'npm run build' and commit the changes in assets."
+            exit 1
+          fi
+      - run: bash bin/package.sh build
+      # Download it from the summary of the run to install this version.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wp-consent-api
+          path: build
+          if-no-files-found: error
+
+  e2e:
+    name: WordPress ${{ matrix.wordpress }}, PHP ${{ matrix.php }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # The oldest versions the plugin supports.
+          - { wordpress: '5.0', php: '7.4' }
+          - { wordpress: latest, php: '7.4' }
+          - { wordpress: latest, php: '8.4' }
+    services:
+      database:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: root
+        ports: ['3306:3306']
+        options: --health-cmd="healthcheck.sh --connect --innodb_initialized" --health-interval=5s --health-timeout=5s --health-retries=12
+    defaults:
+      run:
+        working-directory: tests/e2e
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: mysqli
+          tools: wp-cli
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tests/e2e/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps --only-shell chromium
+      - run: npm run setup
+        env:
+          WP_VERSION: ${{ matrix.wordpress }}
+          DB_HOST: 127.0.0.1
+      - run: npm test
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: failed-tests-${{ matrix.wordpress }}-php${{ matrix.php }}
+          path: tests/e2e/test-results
