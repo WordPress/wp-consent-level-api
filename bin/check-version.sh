@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
 header=$(sed -nE 's/^ \* Version: +([0-9.]+).*/\1/p' wp-consent-api.php)
-constant=$(sed -nE "s/.*'WP_CONSENT_API_VERSION', '([0-9.]+)'.*/\1/p" wp-consent-api.php)
+constant=$(sed -nE "s/.*'WP_CONSENT_API_VERSION', '([0-9.]+)'.*/\1/p" inc/class-wp-consent-api.php)
 stable=$(sed -nE 's/^Stable tag: *([0-9.]+).*/\1/p' readme.txt)
 changelog=$(sed -nE '/^== Changelog ==/,$ s/^= ([0-9.]+) =.*/\1/p' readme.txt | sed -n 1p)
 
