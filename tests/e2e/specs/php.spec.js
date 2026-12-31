@@ -61,6 +61,30 @@ test( 'the service action fires only on a change', async ( { php } ) => {
 	expect( ( await php( [ [ 'wp_set_service_consent', 'maps', false ] ] ) ).actions ).toEqual( [ [ 'maps', false ] ] );
 } );
 
+test( 'the category action fires only on a change', async ( { php } ) => {
+	const set = async ( value ) => ( await php( [ [ 'wp_set_consent', 'marketing', value ] ] ) ).actions;
+	expect( await set( 'allow' ) ).toEqual( [ [ 'marketing', 'allow' ] ] );
+	expect( await set( 'allow' ) ).toEqual( [] );
+	expect( await set( 'deny' ) ).toEqual( [ [ 'marketing', 'deny' ] ] );
+} );
+
+test( 'an invalid value keeps the stored choice', async ( { php, cookies } ) => {
+	await php( [ [ 'wp_set_consent', 'marketing', 'deny' ] ] );
+	expect( ( await php( [ [ 'wp_set_consent', 'marketing', 'invalid' ] ] ) ).actions ).toEqual( [] );
+	expect( await cookies() ).toEqual( { wp_consent_marketing: 'deny' } );
+} );
+
+test( 'an unknown category counts as functional and gives a notice', async ( { php, cookies } ) => {
+	const type = 'optin';
+	const { wrong } = await php( [ [ 'wp_set_consent', 'statistic', 'allow' ], [ 'wp_add_cookie_info', 'a', 'b', 'statistic', 'c', 'd' ] ], { type } );
+	expect( wrong ).toEqual( [ 'wp_set_consent', 'wp_add_cookie_info' ] );
+	expect( await cookies() ).toEqual( { wp_consent_functional: 'allow' } );
+	expect( await php( [ [ 'wp_has_consent', 'statistic' ] ], { type } ) ).toMatchObject( { results: [ true ], wrong: [ 'wp_has_consent' ] } );
+	// Asking whether a category is valid is not wrong.
+	expect( await php( [ [ 'wp_validate_consent_category', 'statistic' ], [ 'wp_has_consent', 'statistics' ] ], { type } ) )
+		.toMatchObject( { results: [ 'functional', false ], wrong: [] } );
+} );
+
 test( 'validation', async ( { php } ) => {
 	const { results } = await php( [
 		[ 'wp_validate_consent_type', 'optin' ],

@@ -113,7 +113,7 @@ if ( ! class_exists( 'WP_Consent_API' ) ) {
 			define( 'WP_CONSENT_API_URL', plugin_dir_url( WP_CONSENT_API_PLUGIN_FILE ) );
 			define( 'WP_CONSENT_API_PATH', plugin_dir_path( WP_CONSENT_API_PLUGIN_FILE ) );
 			define( 'WP_CONSENT_API_PLUGIN', plugin_basename( WP_CONSENT_API_PLUGIN_FILE ) );
-			define( 'WP_CONSENT_API_VERSION', '2.1.1' );
+			define( 'WP_CONSENT_API_VERSION', '2.2.0' );
 		}
 
 		/**

@@ -132,6 +132,35 @@ function wp_validate_consent_category( string $category ): string { // phpcs:ign
 
 	return 'functional';
 }
+
+/**
+ * Validates a consent category that a plugin passed on, and warns the developer if it is unknown.
+ *
+ * @since 2.2.0
+ *
+ * @param string $category      A consent category.
+ * @param string $function_name The function that received the category.
+ *
+ * @return string The validated category, default functional
+ */
+function wp_consent_api_check_category( string $category, string $function_name ): string {
+	$validated = wp_validate_consent_category( $category );
+
+	if ( $validated !== $category ) {
+		_doing_it_wrong(
+			esc_html( $function_name ),
+			sprintf(
+				/* translators: %s: the name of a consent category. */
+				esc_html__( 'The consent category "%s" does not exist. The category "functional" is used instead.', 'wp-consent-api' ),
+				esc_html( $category )
+			),
+			'WP Consent API 2.2.0'
+		);
+	}
+
+	return $validated;
+}
+
 /**
  * Validates consent service.
  * On wide adoption this should validate strictly against registered services. Right now, we fallback to a default sanitizer.
@@ -176,7 +205,7 @@ function wp_get_consent_type(): string { // phpcs:ignore WordPress.NamingConvent
  */
 function wp_has_consent( string $category, ?string $requested_by = null ): bool { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- This is intended for Core.
 	$consent_type = wp_get_consent_type();
-	$category     = wp_validate_consent_category( $category );
+	$category     = wp_consent_api_check_category( $category, __FUNCTION__ );
 	$prefix       = WP_Consent_API::$config->consent_cookie_prefix();
 	$cookie_name  = "{$prefix}_{$category}";
 
@@ -402,6 +431,7 @@ function wp_consent_api_cookie_expiration(): int { // phpcs:ignore WordPress.Nam
  * Set accepted consent category.
  *
  * @since 1.0.0
+ * @since 2.2.0 An invalid value is ignored, and a change fires 'wp_consent_api_status_change'.
  *
  * @param string $category The consent category.
  * @param string $value    The value (either 'allow' or 'deny').
@@ -411,12 +441,35 @@ function wp_consent_api_cookie_expiration(): int { // phpcs:ignore WordPress.Nam
 function wp_set_consent( string $category, string $value ): void { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- This is intended for Core.
 	$value = apply_filters( 'wp_set_consent_value', $value ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- This is intended for Core.
 
-	$expiration = wp_consent_api_cookie_expiration() * DAY_IN_SECONDS;
-	$category   = wp_validate_consent_category( $category );
-	$value      = wp_validate_consent_value( $value );
-	$prefix     = WP_Consent_API::$config->consent_cookie_prefix();
+	$category = wp_consent_api_check_category( $category, __FUNCTION__ );
+	$value    = wp_validate_consent_value( $value );
 
-	setcookie( "{$prefix}_{$category}", $value, time() + $expiration, '/' );
+	// If the value is not valid, bail. The stored choice stays as it is.
+	if ( '' === $value ) {
+		return;
+	}
+
+	$expiration     = wp_consent_api_cookie_expiration() * DAY_IN_SECONDS;
+	$prefix         = WP_Consent_API::$config->consent_cookie_prefix();
+	$cookie_name    = "{$prefix}_{$category}";
+	$previous_value = isset( $_COOKIE[ $cookie_name ] ) ? sanitize_text_field( wp_unslash( $_COOKIE[ $cookie_name ] ) ) : '';
+
+	setcookie( $cookie_name, $value, time() + $expiration, '/' );
+
+	// Don't trigger event if nothing changed.
+	if ( $previous_value === $value ) {
+		return;
+	}
+
+	/**
+	 * Fires when the choice for a consent category changed in PHP.
+	 *
+	 * @since 2.2.0
+	 *
+	 * @param string $category The consent category.
+	 * @param string $value    The new value, 'allow' or 'deny'.
+	 */
+	do_action( 'wp_consent_api_status_change', $category, $value );
 }
 
 /**

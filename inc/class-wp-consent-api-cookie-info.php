@@ -91,7 +91,7 @@ if ( ! class_exists( 'WP_Consent_API_Cookie_Info' ) ) {
 
 			$this->registered_cookies[ $name ] = array(
 				'plugin_or_service'     => sanitize_text_field( $plugin_or_service ),
-				'category'              => wp_validate_consent_category( $category ),
+				'category'              => wp_consent_api_check_category( $category, 'wp_add_cookie_info' ),
 				'expires'               => sanitize_text_field( $expires ),
 				'function'              => sanitize_text_field( $function ),
 				'collectedPersonalData' => sanitize_text_field( $collected_personal_data ),

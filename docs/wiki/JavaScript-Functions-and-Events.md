@@ -31,7 +31,9 @@ All events are fired on `document`.
 | --- | --- | --- | --- |
 | `wp_consent_type_defined` | Consent management plugin | The consent type is known | None required |
 | `wp_listen_for_consent_change` | API | The value of a category changed | The category as key, `'allow'` or `'deny'` as value |
-| `wp_consent_api_status_change_service` | API | A choice for a service was stored | `{ service, value }`, with `value` a boolean |
+| `wp_consent_api_status_change_service` | API | The choice for a service changed | `{ service, value }`, with `value` a boolean |
+
+Before 2.2.0, `wp_consent_api_status_change_service` also fired when the choice stayed the same.
 
 `wp_listen_for_consent_change` fires once per category. Read `event.detail` with `for … in`:
 

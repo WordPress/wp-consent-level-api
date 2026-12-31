@@ -6,7 +6,7 @@ License: GPL2
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.1.1
+Stable tag: 2.2.0
 
 Simple Consent API to read and register the current consent category.
 
@@ -283,6 +283,14 @@ Preferences:
 Cookies or any other form of local storage that can not be seen as statistics, statistics-anonymous, marketing or functional, and where the technical storage or access is necessary for the legitimate purpose of storing preferences.
 
 == Changelog ==
+= 2.2.0 =
+* New: `wp_consent_api_status_change` action hook fires when `wp_set_consent()` changes a category in PHP
+* New: developers get a notice when a plugin uses a consent category that does not exist. The result does not change: 'functional' is still used
+* Change: `wp_set_consent()` in PHP ignores an invalid value, like the JavaScript function does. Before, it removed the stored choice
+* Change: the JavaScript event `wp_consent_api_status_change_service` fires only when the choice for a service changes, like the PHP action
+* Improvement: the plugin disables itself when WordPress core has the Consent API
+* Improvement: escape plugin names in the Site Health test
+
 = 2.1.1 =
 Fix: on subdirectory multisite installs, consent given on one site was applied to every other site. The consent cookies of sites with their own path now use the prefix wp_consent_{blog_id}. A denial stored earlier is still respected. Visitors who accepted earlier count as not having consented on those sites until their consent management plugin passes on their choice again. To share consent across the network again, return 'wp_consent' from the wp_consent_cookie_prefix filter.
 

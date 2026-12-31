@@ -56,8 +56,12 @@ function wp_is_service_denied( service ) {
  */
 function wp_set_service_consent( service, consented ){
 	let consented_services = consent_api_get_consented_services(consent_api.cookie_prefix);
+	const previous_value = consented_services[service];
 	consented_services[service] = consented;
 	consent_api_set_cookie(consent_api.cookie_prefix + '_consented_services', JSON.stringify(consented_services));
+
+	//do not trigger a change event if nothing has changed.
+	if ( previous_value === consented ) return;
 
 	let details = {};
 	details.service = service;

@@ -5,7 +5,8 @@
  * Request parameters:
  * - wpca_filters: JSON object, hook name => value the filter returns.
  * - wpca_calls:   JSON list of [ function, arg, … ]. Calls the functions and
- *                 answers with { results, actions } as JSON.
+ *                 answers with { results, actions, wrong } as JSON: the fired
+ *                 change actions and the functions that were used wrongly.
  * - wpca_switch:  blog ID; the calls run inside switch_to_blog().
  * - wpca_core:    acts as a WordPress version that has the API in core.
  *
@@ -53,6 +54,13 @@ function wpca_test_site_health( $active_plugins ) {
 	return call_user_func( $tests['direct']['wp-consent-api']['test'] );
 }
 
+// Tests read these notices from the response, so keep them out of debug.log.
+$GLOBALS['wpca_test_wrong'] = array();
+add_filter( 'doing_it_wrong_trigger_error', '__return_false' );
+add_action( 'doing_it_wrong_run', function ( $function ) {
+	$GLOBALS['wpca_test_wrong'][] = $function;
+} );
+
 add_action( 'init', function () {
 	// The plugin is not active yet while the site is installed.
 	if ( ! function_exists( 'wp_add_cookie_info' ) ) {
@@ -74,6 +82,10 @@ add_action( 'init', function () {
 		$actions[] = array( $service, $consented );
 	}, 10, 2 );
 
+	add_action( 'wp_consent_api_status_change', function ( $category, $value ) use ( &$actions ) {
+		$actions[] = array( $category, $value );
+	}, 10, 2 );
+
 	if ( ! empty( $_GET['wpca_switch'] ) ) {
 		switch_to_blog( (int) $_GET['wpca_switch'] );
 	}
@@ -91,5 +103,5 @@ add_action( 'init', function () {
 		$results[] = call_user_func_array( $function, $call );
 	}
 
-	wp_send_json( array( 'results' => $results, 'actions' => $actions ) );
+	wp_send_json( array( 'results' => $results, 'actions' => $actions, 'wrong' => $GLOBALS['wpca_test_wrong'] ) );
 }, 20 );

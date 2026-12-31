@@ -15,5 +15,6 @@
 - [JavaScript](JavaScript-Functions-and-Events)
 - [Filters and actions](Filters-and-Actions)
 - [Cookies and multisite](Cookies-and-Multisite)
+- [API stability](API-Stability)
 
 [FAQ](FAQ)

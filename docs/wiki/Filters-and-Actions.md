@@ -53,6 +53,7 @@ add_filter( 'wp_has_consent', function ( $has_consent, $category, $requested_by 
 
 | Action | Parameters | When |
 | --- | --- | --- |
+| `wp_consent_api_status_change` | `$category, $value` | `wp_set_consent()` changed a value in PHP. Since 2.2.0 |
 | `wp_consent_api_status_change_service` | `$service, $consented` | `wp_set_service_consent()` changed a value in PHP |
 
 For JavaScript events, see [JavaScript functions and events](JavaScript-Functions-and-Events).
