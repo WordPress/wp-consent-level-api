@@ -74,7 +74,7 @@ wp_set_service_consent( 'google-analytics', true ); //grant consent
 wp_set_service_consent( 'facebook-pixel', false ); //deny consent
 
 //listen for service consent changes
-add_action( 'wp_consent_service_changed', function( $service, $consented ) {
+add_action( 'wp_consent_api_status_change_service', function( $service, $consented ) {
     error_log( "Service {$service} consent changed to: " . ( $consented ? 'granted' : 'denied' ) );
 }, 10, 2 );
 `
@@ -241,6 +241,8 @@ if (wp_has_consent('marketing')){
 //do marketing stuff
 }
 `
+The full documentation is in the [wiki](https://github.com/WordPress/wp-consent-level-api/wiki).
+
 Any code suggestions? We're on [GitHub](https://github.com/WordPress/wp-consent-level-api) as well!
 
 == Installation ==
