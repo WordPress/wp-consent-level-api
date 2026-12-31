@@ -7,6 +7,7 @@
  * - wpca_calls:   JSON list of [ function, arg, … ]. Calls the functions and
  *                 answers with { results, actions } as JSON.
  * - wpca_switch:  blog ID; the calls run inside switch_to_blog().
+ * - wpca_core:    acts as a WordPress version that has the API in core.
  *
  * @package wordpress/consent-api
  */
@@ -15,6 +16,18 @@
 
 function wpca_test_param( $name ) {
 	return isset( $_GET[ $name ] ) ? json_decode( wp_unslash( $_GET[ $name ] ), true ) : array();
+}
+
+// Must-use plugins load before the plugin, like core does.
+if ( ! empty( $_GET['wpca_core'] ) ) {
+	function wp_has_consent( $category, $requested_by = null ) {
+		return 'core';
+	}
+	function wp_add_cookie_info() {}
+}
+
+function wpca_test_plugin_loaded() {
+	return array( class_exists( 'WP_Consent_API' ), defined( 'WP_CONSENT_API_VERSION' ), function_exists( 'wp_set_consent' ) );
 }
 
 foreach ( wpca_test_param( 'wpca_filters' ) as $hook => $value ) {

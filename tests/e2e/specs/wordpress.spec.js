@@ -22,6 +22,15 @@ test( 'the cookie checkbox is removed from the comment form', async ( { page } )
 	await expect( page.locator( 'input[name="wp-comment-cookies-consent"]' ) ).toHaveCount( 0 );
 } );
 
+test( 'the plugin does nothing when core has the API', async ( { php, page, open } ) => {
+	const calls = [ [ 'wp_has_consent', 'marketing' ], [ 'wpca_test_plugin_loaded' ] ];
+	expect( ( await php( calls, { wpca_core: 1 } ) ).results ).toEqual( [ 'core', [ false, false, false ] ] );
+	expect( ( await php( calls ) ).results ).toEqual( [ true, [ true, true, true ] ] );
+	await open( { wpca_core: 1 } );
+	await expect( page.locator( 'body' ) ).not.toBeEmpty();
+	await expect( page.locator( 'script[src*="wp-consent-api"]' ) ).toHaveCount( 0 );
+} );
+
 test( 'Site Health lists plugins without support', async ( { php } ) => {
 	const health = async ( plugins, filters ) => ( await php( [ [ 'wpca_test_site_health', plugins ] ], { filters } ) ).results[ 0 ];
 	const own = 'wp-consent-api/wp-consent-api.php';
