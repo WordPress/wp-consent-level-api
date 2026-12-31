@@ -288,6 +288,7 @@ Cookies or any other form of local storage that can not be seen as statistics, s
 * New: developers get a notice when a plugin uses a consent category that does not exist. The result does not change: 'functional' is still used
 * Change: `wp_set_consent()` in PHP ignores an invalid value, like the JavaScript function does. Before, it removed the stored choice
 * Change: the JavaScript event `wp_consent_api_status_change_service` fires only when the choice for a service changes, like the PHP action
+* Fix: `wp_set_service_consent()` in PHP keeps all choices when it is called for several services in one request
 * Improvement: the plugin disables itself when WordPress core has the Consent API
 * Improvement: escape plugin names in the Site Health test
 

@@ -64,8 +64,6 @@ for ( const [ file, params ] of [ [ 'wp-consent-api.js', { wpca_src: 1 } ], [ 'w
 			const name = 'A+B 100% service';
 			const type = 'optin';
 			await php( [ [ 'wp_set_consent', 'statistics', 'allow' ], [ 'wp_set_service_consent', name, true ], [ 'wp_set_service_consent', 'maps', false ] ] );
-			// The second service call in one request starts from the old cookie, so set the first again.
-			await php( [ [ 'wp_set_service_consent', name, true ] ] );
 			await open( { type, ...params } );
 			expect( await page.evaluate( ( service ) => [
 				window.wp_has_consent( 'statistics' ), window.wp_has_service_consent( service ), window.wp_is_service_denied( 'maps' ),
