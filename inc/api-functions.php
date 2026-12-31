@@ -63,6 +63,7 @@ function wp_consent_api_enqueue_assets(): void {
 			'waitfor_consent_hook' => $waitfor_consent_hook,
 			'cookie_expiration'    => $expiration,
 			'cookie_prefix'        => $prefix,
+			'legacy_cookie_prefix' => WP_Consent_API::$config->legacy_cookie_prefix(),
 			'services'             => WP_Consent_API::$cookie_info->get_service_info(),
 		)
 	);
@@ -184,8 +185,9 @@ function wp_has_consent( string $category, ?string $requested_by = null ): bool 
 		// return true to activate all cookies.
 		$has_consent = true;
 	} elseif ( strpos( $consent_type, 'optout' ) !== false && ( ! isset( $_COOKIE[ $cookie_name ] ) ) ) {
-		// If it's opt out and no cookie is set or it's false, we should also return true.
-		$has_consent = true;
+		// If it's opt out and no cookie is set or it's false, we should also return true,
+		// unless the visitor denied this category before the site got its own prefix.
+		$has_consent = ! wp_consent_api_has_legacy_denial( $category );
 	} elseif ( isset( $_COOKIE[ $cookie_name ] ) && 'allow' === $_COOKIE[ $cookie_name ] ) {
 		// All other situations, return only true if value is allow.
 		$has_consent = true;
@@ -194,6 +196,58 @@ function wp_has_consent( string $category, ?string $requested_by = null ): bool 
 	}
 
 	return apply_filters( 'wp_has_consent', $has_consent, $category, $requested_by ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- This is intended for Core.
+}
+
+/**
+ * Check if a category was denied under the shared cookie prefix.
+ *
+ * A subdirectory multisite site got its own cookie prefix in 2.1.1. Only a
+ * denial is taken over: an 'allow' may have been given on another site.
+ *
+ * @since 2.1.1
+ *
+ * @param string $category The consent category.
+ *
+ * @return bool
+ */
+function wp_consent_api_has_legacy_denial( string $category ): bool {
+	$legacy_prefix = WP_Consent_API::$config->legacy_cookie_prefix();
+	if ( '' === $legacy_prefix ) {
+		return false;
+	}
+
+	$cookie_name = "{$legacy_prefix}_{$category}";
+
+	return isset( $_COOKIE[ $cookie_name ] ) && 'deny' === $_COOKIE[ $cookie_name ];
+}
+
+/**
+ * Check if a service was denied under the shared cookie prefix.
+ *
+ * A choice made on this site for the category of the service is newer, so it
+ * replaces the old denial.
+ *
+ * @since 2.1.1
+ *
+ * @param string $service The service name.
+ *
+ * @return bool
+ */
+function wp_consent_api_has_legacy_service_denial( string $service ): bool {
+	$legacy_prefix = WP_Consent_API::$config->legacy_cookie_prefix();
+	if ( '' === $legacy_prefix || ! isset( $_COOKIE[ "{$legacy_prefix}_consented_services" ] ) ) {
+		return false;
+	}
+
+	$prefix   = WP_Consent_API::$config->consent_cookie_prefix();
+	$category = WP_Consent_API::$cookie_info->get_service_category( $service );
+	if ( isset( $_COOKIE[ "{$prefix}_{$category}" ] ) ) {
+		return false;
+	}
+
+	$services = json_decode( sanitize_text_field( wp_unslash( $_COOKIE[ "{$legacy_prefix}_consented_services" ] ) ), true );
+
+	return is_array( $services ) && isset( $services[ $service ] ) && ! $services[ $service ];
 }
 
 /**
@@ -229,9 +283,13 @@ function wp_has_service_consent( string $service, ?string $requested_by = null )
 	}
 
 	if ( ! isset( $consented_services[ $service ] ) ) {
-		// Default to the category.
-		$category = WP_Consent_API::$cookie_info->get_service_category( $service );
-		return wp_has_consent( $category, $requested_by );
+		if ( ! wp_consent_api_has_legacy_service_denial( $service ) ) {
+			// Default to the category.
+			$category = WP_Consent_API::$cookie_info->get_service_category( $service );
+			return wp_has_consent( $category, $requested_by );
+		}
+
+		$consented_services[ $service ] = false;
 	}
 
 	$has_consent = (bool) $consented_services[ $service ];
@@ -272,7 +330,11 @@ function wp_is_service_denied( string $service, ?string $requested_by = null ): 
 	}
 
 	if ( ! isset( $consented_services[ $service ] ) ) {
-		return false;
+		if ( ! wp_consent_api_has_legacy_service_denial( $service ) ) {
+			return false;
+		}
+
+		$consented_services[ $service ] = false;
 	}
 
 	$is_denied = ! (bool) $consented_services[ $service ];
