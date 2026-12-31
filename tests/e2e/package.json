@@ -1,0 +1,11 @@
+{
+  "name": "wp-consent-api-e2e",
+  "private": true,
+  "scripts": {
+    "setup": "bash setup.sh",
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.55.0"
+  }
+}

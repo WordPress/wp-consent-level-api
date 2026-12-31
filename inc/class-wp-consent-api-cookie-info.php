@@ -105,7 +105,7 @@ if ( ! class_exists( 'WP_Consent_API_Cookie_Info' ) ) {
 		/**
 		 * Get list of registered services
 		 *
-		 * @param bool $skip_admin_cookies
+		 * @param bool $skip_admin_cookies Whether to leave out services that only have administrator cookies.
 		 *
 		 * @return array
 		 */
@@ -113,7 +113,7 @@ if ( ! class_exists( 'WP_Consent_API_Cookie_Info' ) ) {
 			$services = array();
 			$cookies  = $this->registered_cookies;
 
-			// filter out all administratorCookie cookies
+			// Filter out all administratorCookie cookies.
 			if ( $skip_admin_cookies ) {
 				$cookies = array_filter(
 					$cookies,
@@ -134,7 +134,7 @@ if ( ! class_exists( 'WP_Consent_API_Cookie_Info' ) ) {
 		 * As each service can have cookies with different categories, we check all categories, and return the one with most privacy impact
 		 * e.g. if it has marketing and functional, we return marketing
 		 *
-		 * @param string $service
+		 * @param string $service The service name.
 		 *
 		 * @return string
 		 */
@@ -147,10 +147,10 @@ if ( ! class_exists( 'WP_Consent_API_Cookie_Info' ) ) {
 			}
 			$categories           = array_unique( $categories );
 			$available_categories = WP_Consent_API::$config->consent_categories();
-			// reverse order of $available_categories
+			// Reverse order of $available_categories.
 			$available_categories = array_reverse( $available_categories );
 
-			// find the first category that is in the list of categories for this service.
+			// Find the first category that is in the list of categories for this service.
 			foreach ( $available_categories as $available_category ) {
 				if ( in_array( $available_category, $categories, true ) ) {
 					return $available_category;
