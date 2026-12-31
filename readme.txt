@@ -134,6 +134,7 @@ Categorized, and sorted alphabetically
 - [HandL UTM Grabber](https://wordpress.org/plugins/handl-utm-grabber/).
 - [iubenda | All-in-one Compliance](https://wordpress.org/plugins/iubenda-cookie-law-solution/).
 - [KookiOk](https://wordpress.org/plugins/kookiok/).
+- [LandexHub Consent](https://wordpress.org/plugins/landexhub-consent/).
 - [Lawwwing](https://wordpress.org/plugins/ibamu/).
 - [Pressidium Cookie Consent](https://wordpress.org/plugins/pressidium-cookie-consent/).
 - [TrustArc Cookie Consent Manager](https://wordpress.org/plugins/trustarc-cookie-consent-manager/)
