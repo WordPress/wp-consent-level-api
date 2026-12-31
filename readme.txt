@@ -133,6 +133,7 @@ Categorized, and sorted alphabetically
 - [GetTerms](https://getterms.io/consent-manager/).
 - [HandL UTM Grabber](https://wordpress.org/plugins/handl-utm-grabber/).
 - [iubenda | All-in-one Compliance](https://wordpress.org/plugins/iubenda-cookie-law-solution/).
+- [KookiOk](https://wordpress.org/plugins/kookiok/).
 - [LandexHub Consent](https://wordpress.org/plugins/landexhub-consent/).
 - [Lawwwing](https://wordpress.org/plugins/ibamu/).
 - [Pressidium Cookie Consent](https://wordpress.org/plugins/pressidium-cookie-consent/).
@@ -145,8 +146,10 @@ Categorized, and sorted alphabetically
 - [AddToAny](https://wordpress.org/plugins/add-to-any/).
 - [AFL UTM Tracker Plugin](https://www.appfromlab.com/product/woocommerce-utm-tracker-plugin/).
 - [Burst Statistics](https://wordpress.org/plugins/burst-statistics/).
+- [Dealroot](https://wordpress.org/plugins/dealroot/).
 - [Google Site Kit](https://wordpress.org/plugins/google-site-kit/).
 - [HandL UTM Grabber](https://wordpress.org/plugins/handl-utm-grabber/).
+- [Maps Marker Pro](https://www.mapsmarker.com/).
 - [Pixel Manager for WooCommerce](https://wordpress.org/plugins/woocommerce-google-adwords-conversion-tracking-tag/).
 - [Woo](https://wordpress.org/plugins/woocommerce/).
 - [WP Statistics](https://wordpress.org/plugins/wp-statistics/).
