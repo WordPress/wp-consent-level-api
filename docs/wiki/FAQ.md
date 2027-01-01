@@ -12,6 +12,10 @@ There is no consent type. Either no consent management plugin is active, or it s
 
 It has not declared support for the API. Add the [`wp_consent_api_registered_{$plugin}`](Filters-and-Actions) filter. Declaring support does not check consent; your code has to do that.
 
+### My plugin sets no cookies. Should I still declare support?
+
+Yes. Site Health lists active plugins that have not declared support, with or without cookies. If your plugin stores nothing on the visitor's device and does not track visitors, [the filter](Cookie-and-Tracking-Plugins#1-declare-that-you-support-the-api) is all you need.
+
 ### Do I have to set the consent type in both PHP and JavaScript?
 
 No. If it is the same for every visitor, the PHP filter is enough. See [the guide](Consent-Management-Plugins#2-set-the-consent-type).
