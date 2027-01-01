@@ -288,10 +288,10 @@ Cookies or any other form of local storage that can not be seen as statistics, s
 * New: the JavaScript event `wp_consent_api_status_change` replaces `wp_listen_for_consent_change`
 * Change: `wp_set_consent()` in PHP ignores an invalid value, like the JavaScript function does. Before, it removed the stored choice
 * Change: the JavaScript event `wp_consent_api_status_change_service` fires only when the choice for a service changes, like the PHP action
-* Fix: `wp_set_service_consent()` in PHP keeps all choices when it is called for several services in one request
+* Fix: `wp_set_service_consent()` in PHP keeps all choices when it is called for several services in one request, props @jdbg
 * Improvement: the plugin disables itself when WordPress core has the Consent API
 * Improvement: escape plugin names in the Site Health test
-* Fix: the Site Health test includes network-activated plugins on multisite
+* Fix: the Site Health test includes network-activated plugins on multisite, props @jdbg
 
 = 2.1.1 =
 Fix: on subdirectory multisite installs, consent given on one site was applied to every other site. The consent cookies of sites with their own path now use the prefix wp_consent_{blog_id}. A denial stored earlier is still respected. Visitors who accepted earlier count as not having consented on those sites until their consent management plugin passes on their choice again. To share consent across the network again, return 'wp_consent' from the wp_consent_cookie_prefix filter.
