@@ -1,0 +1,23 @@
+name: PR Preview - Build
+
+# Builds the plugin zip for the "Preview in Playground" button. Pull requests
+# from forks run with a read-only token, so pr-preview-publish.yml adds the button.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build preview zip
+    uses: WordPress/action-wp-playground-pr-preview/.github/workflows/preview-build.yml@v4
+    with:
+      artifacts: wp-consent-api=preview/wp-consent-api.zip
+      build-command: |
+        set -euo pipefail
+        bash bin/package.sh preview
+        cd preview
+        zip -qr wp-consent-api.zip wp-consent-api

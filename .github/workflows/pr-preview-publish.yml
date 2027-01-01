@@ -1,0 +1,23 @@
+name: PR Preview - Publish
+
+# Hosts the zip from pr-preview-build.yml on the "ci-artifacts" prerelease and
+# adds the preview button to the pull request. GitHub runs this file from the
+# default branch, with write permissions, so it must never run code from the
+# pull request.
+
+on:
+  workflow_run:
+    workflows: ['PR Preview - Build'] # The name of pr-preview-build.yml.
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  publish:
+    name: Post Playground preview button
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: WordPress/action-wp-playground-pr-preview/.github/workflows/preview-publish.yml@v4
+    with:
+      kind: plugin
