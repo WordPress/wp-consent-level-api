@@ -102,20 +102,20 @@ test( 'cookie information', async ( { php } ) => {
 	const { results: [ one, all ] } = await php( [ [ 'wp_get_cookie_info', '_stats' ], [ 'wp_get_cookie_info' ] ] );
 	expect( one ).toMatchObject( {
 		plugin_or_service: 'Site Stats', category: 'statistics', expires: 'Session', function: 'Count visits',
-		memberCookie: false, administratorCookie: false, type: 'HTTP', domain: 'http://localhost:8891',
+		collected_personal_data: '', member_cookie: false, administrator_cookie: false, type: 'HTTP', domain: 'http://localhost:8891',
 	} );
 	expect( Object.keys( all ) ).toEqual( [ '_map', '_map_ads', '_stats', '_admin' ] );
 } );
 
 test( 'configuration filters', async ( { php, context } ) => {
 	await php( [ [ 'wp_set_consent', 'extra', 'maybe' ] ], { filters: {
-		wp_consent_categories: [ 'functional', 'extra' ],
-		wp_consent_values: [ 'maybe' ],
-		wp_consent_cookie_prefix: 'custom',
+		wp_consent_api_categories: [ 'functional', 'extra' ],
+		wp_consent_api_values: [ 'maybe' ],
+		wp_consent_api_cookie_prefix: 'custom',
 	} } );
 	expect( ( await context.cookies() ).map( ( { name, value } ) => [ name, value ] ) ).toEqual( [ [ 'custom_extra', 'maybe' ] ] );
 	const { results } = await php( [ [ 'prefix' ], [ 'wp_validate_consent_type', 'other' ] ],
-		{ filters: { wp_consent_cookie_prefix: 'custom', wp_consent_types: [ 'other' ] } } );
+		{ filters: { wp_consent_api_cookie_prefix: 'custom', wp_consent_api_types: [ 'other' ] } } );
 	expect( results ).toEqual( [ 'custom', 'other' ] );
 } );
 
@@ -127,6 +127,5 @@ test( 'cookie lifetime', async ( { php, context } ) => {
 		return Math.round( ( cookie.expires - ( Date.now() / 1000 ) ) / 86400 );
 	};
 	expect( await days( {} ) ).toBe( 30 );
-	expect( await days( { wp_cookie_expiration: 10 } ) ).toBe( 10 );
-	expect( await days( { wp_cookie_expiration: 10, wp_consent_api_cookie_expiration: 365 } ) ).toBe( 365 );
+	expect( await days( { wp_consent_api_cookie_expiration: 365 } ) ).toBe( 365 );
 } );

@@ -65,6 +65,7 @@ function wp_consent_api_enqueue_assets(): void {
 			'cookie_prefix'        => $prefix,
 			'legacy_cookie_prefix' => WP_Consent_API::$config->legacy_cookie_prefix(),
 			'services'             => WP_Consent_API::$cookie_info->get_service_info(),
+			'debug'                => defined( 'WP_DEBUG' ) && WP_DEBUG,
 		)
 	);
 }
@@ -134,6 +135,58 @@ function wp_validate_consent_category( string $category ): string { // phpcs:ign
 }
 
 /**
+ * Gives developers a notice at the end of the request.
+ *
+ * A notice that is shown on the page counts as output, and a consent cookie
+ * can't be set after output. An earlier notice could lose a visitor's choice.
+ *
+ * @since 2.2.0
+ *
+ * @param string   $id     Identifies the notice; each notice is given once per request.
+ * @param callable $notice Gives the notice.
+ *
+ * @return void
+ */
+function wp_consent_api_add_notice( string $id, callable $notice ): void {
+	static $added = array();
+
+	if ( isset( $added[ $id ] ) ) {
+		return;
+	}
+
+	$added[ $id ] = true;
+	add_action( 'shutdown', $notice, 0 );
+}
+
+/**
+ * Applies a filter that has a new name, and tells developers about the new name.
+ *
+ * Does the same as apply_filters_deprecated(), but with the notice at the end of the request.
+ *
+ * @since 2.2.0
+ *
+ * @param string $old_name The old name of the filter.
+ * @param mixed  $value    The value to filter; every filter has its own type.
+ * @param string $new_name The new name of the filter.
+ *
+ * @return mixed The filtered value.
+ */
+function wp_consent_api_apply_old_filter( string $old_name, $value, string $new_name ) {
+	if ( ! has_filter( $old_name ) ) {
+		return $value;
+	}
+
+	wp_consent_api_add_notice(
+		$old_name,
+		static function () use ( $old_name, $new_name ) {
+			_deprecated_hook( esc_html( $old_name ), 'WP Consent API 2.2.0', esc_html( $new_name ) );
+		}
+	);
+
+	return apply_filters( $old_name, $value ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- The name of an existing filter of this plugin.
+}
+
+/**
  * Validates a consent category that a plugin passed on, and warns the developer if it is unknown.
  *
  * @since 2.2.0
@@ -147,14 +200,19 @@ function wp_consent_api_check_category( string $category, string $function_name 
 	$validated = wp_validate_consent_category( $category );
 
 	if ( $validated !== $category ) {
-		_doing_it_wrong(
-			esc_html( $function_name ),
-			sprintf(
-				/* translators: %s: the name of a consent category. */
-				esc_html__( 'The consent category "%s" does not exist. The category "functional" is used instead.', 'wp-consent-api' ),
-				esc_html( $category )
-			),
-			'WP Consent API 2.2.0'
+		wp_consent_api_add_notice(
+			$function_name . $category,
+			static function () use ( $category, $function_name ) {
+				_doing_it_wrong(
+					esc_html( $function_name ),
+					sprintf(
+						/* translators: %s: the name of a consent category. */
+						esc_html__( 'The consent category "%s" does not exist. The category "functional" is used instead.', 'wp-consent-api' ),
+						esc_html( $category )
+					),
+					'WP Consent API 2.2.0'
+				);
+			}
 		);
 	}
 
@@ -475,19 +533,40 @@ function wp_set_consent( string $category, string $value ): void { // phpcs:igno
 /**
  * Check if a plugin is registered for the WP Consent API.
  *
- * @since 1.0.0
+ * @since 2.2.0
  *
  * @param string $plugin The plugin basename.
  *
  * @return bool $registered
  */
-function consent_api_registered( $plugin ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- This is intended for Core.
+function wp_consent_api_registered( $plugin ) {
 	// We consider this plugin to comply ;).
 	if ( strpos( $plugin, 'wp-consent-api.php' ) !== false ) {
 		return true;
 	}
 
 	return apply_filters( "wp_consent_api_registered_{$plugin}", false );
+}
+
+/**
+ * Check if a plugin is registered for the WP Consent API.
+ *
+ * @since 1.0.0
+ * @deprecated 2.2.0 Use wp_consent_api_registered().
+ *
+ * @param string $plugin The plugin basename.
+ *
+ * @return bool $registered
+ */
+function consent_api_registered( $plugin ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Kept for plugins that use the old name.
+	wp_consent_api_add_notice(
+		__FUNCTION__,
+		static function () {
+			_deprecated_function( 'consent_api_registered', 'WP Consent API 2.2.0', 'wp_consent_api_registered()' );
+		}
+	);
+
+	return wp_consent_api_registered( $plugin );
 }
 
 /**

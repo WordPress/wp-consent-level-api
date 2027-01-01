@@ -2,6 +2,8 @@
 
 Your banner asks the visitor, and the API passes the answer on. These are the steps.
 
+The JavaScript names in step 2 need version 2.2.0 of the API. To support older versions too, see [Moving to the names of 2.2](Migrating-to-2.2).
+
 ## 1. Declare that you support the API
 
 ```php
@@ -30,8 +32,8 @@ add_filter( 'wp_consent_api_waitfor_consent_hook', '__return_true' );
 Then set the type and fire the event on every page load, also for visitors who already made a choice. The API does not fire this event itself.
 
 ```js
-window.wp_consent_type = 'optin'; // Or 'optout'.
-document.dispatchEvent( new CustomEvent( 'wp_consent_type_defined' ) );
+window.wp_consent_api_type = 'optin'; // Or 'optout'.
+document.dispatchEvent( new CustomEvent( 'wp_consent_api_type_defined' ) );
 ```
 
 Until the type is set, the API acts as if there is no consent management plugin and every category has consent. That is why the wait filter matters.
@@ -57,7 +59,7 @@ The API cookies expire after 30 days by default. If your banner remembers the ch
 - With `optin`, visitors who accepted count as not having consented.
 - With `optout`, visitors who refused count as having consented.
 
-To prevent this, call `wp_set_consent()` on every page load with the choice you stored. Do this only for visitors who made a choice. It renews the cookie, and `wp_listen_for_consent_change` fires only when the value changes.
+To prevent this, call `wp_set_consent()` on every page load with the choice you stored. Do this only for visitors who made a choice. It renews the cookie, and `wp_consent_api_status_change` fires only when the value changes.
 
 This also covers sites on a subdirectory multisite that got their own cookies in 2.1.1. See [Cookies and multisite](Cookies-and-Multisite).
 

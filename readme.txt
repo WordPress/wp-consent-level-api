@@ -162,10 +162,12 @@ Below are the plugins used to set up the demo site:
 - Complianz
 - [The example plugin](https://github.com/rlankhorst/consent-api-example-plugin)
 
+The javascript names below need version 2.2.0. The names from before that version keep working, see the [migration page](https://github.com/WordPress/wp-consent-level-api/wiki/Migrating-to-2.2).
+
 = javascript, consent management plugin =
 If your plugin sets the consent type server side with the "wp_get_consent_type" filter, the API passes it to the clientside, and nothing more is needed.
 
-If your plugin sets the consent type in javascript, for example after detecting the visitor's region, also enable the "wp_consent_api_waitfor_consent_hook" filter. Until the consent type is set, the API treats it as if there is no consent management plugin, and all consent categories return true. With this filter enabled, tracking plugins wait for the "wp_consent_type_defined" event instead.
+If your plugin sets the consent type in javascript, for example after detecting the visitor's region, also enable the "wp_consent_api_waitfor_consent_hook" filter. Until the consent type is set, the API treats it as if there is no consent management plugin, and all consent categories return true. With this filter enabled, tracking plugins wait for the "wp_consent_api_type_defined" event instead.
 
 Set the consent type and dispatch the event on every page load, also for returning visitors who already made a choice.
 
@@ -178,10 +180,10 @@ add_filter( 'wp_consent_api_waitfor_consent_hook', '__return_true' );
 JavaScript:
 `
 //set consent type
-window.wp_consent_type = 'optin'
+window.wp_consent_api_type = 'optin'
 
 //dispatch event when consent type is defined. This is useful if the region is detected server side, so the consent type is defined later during the pageload
-let event = new CustomEvent('wp_consent_type_defined');
+let event = new CustomEvent('wp_consent_api_type_defined');
 document.dispatchEvent( event );
 
 //consent management plugin sets cookie when consent category value changes
@@ -190,14 +192,9 @@ wp_set_consent('marketing', 'allow');
 = javascript, tracking plugin =
 `
 //listen to consent change event
-document.addEventListener("wp_listen_for_consent_change", function (e) {
-  var changedConsentCategory = e.detail;
-  for (var key in changedConsentCategory) {
-    if (changedConsentCategory.hasOwnProperty(key)) {
-      if (key === 'marketing' && changedConsentCategory[key] === 'allow') {
-        console.log("just given consent, track user")
-      }
-    }
+document.addEventListener("wp_consent_api_status_change", function (e) {
+  if (e.detail.category === 'marketing' && e.detail.value === 'allow') {
+    console.log("just given consent, track user")
   }
 });
 
@@ -212,8 +209,8 @@ function checkConsent() {
 }
 
 //if the consent management plugin sets the consent type in javascript, wait until it is defined
-if (window.waitfor_consent_hook && typeof window.wp_consent_type === 'undefined') {
-  document.addEventListener('wp_consent_type_defined', checkConsent);
+if (window.wp_consent_api_waitfor_consent_hook && typeof window.wp_consent_api_type === 'undefined') {
+  document.addEventListener('wp_consent_api_type_defined', checkConsent);
 } else {
   checkConsent();
 }
@@ -288,6 +285,9 @@ Cookies or any other form of local storage that can not be seen as statistics, s
 * New: developers get a notice when a plugin uses a consent category that does not exist. The result does not change: 'functional' is still used
 * Change: `wp_set_consent()` in PHP ignores an invalid value, like the JavaScript function does. Before, it removed the stored choice
 * Change: the JavaScript event `wp_consent_api_status_change_service` fires only when the choice for a service changes, like the PHP action
+* New: the prefix of hooks, events and variables is now `wp_consent_api_` everywhere. The old names keep working and give developers a notice where possible. All names: https://github.com/WordPress/wp-consent-level-api/wiki/Migrating-to-2.2
+* New: `wp_consent_api_registered()` replaces `consent_api_registered()`
+* New: the JavaScript event `wp_consent_api_status_change` replaces `wp_listen_for_consent_change`
 * Improvement: the plugin disables itself when WordPress core has the Consent API
 * Improvement: escape plugin names in the Site Health test
 

@@ -40,7 +40,7 @@ The main site uses the same prefix as before, so a denial on the main site also 
 ### Share consent across the network
 
 ```php
-add_filter( 'wp_consent_cookie_prefix', function () {
+add_filter( 'wp_consent_api_cookie_prefix', function () {
 	return 'wp_consent';
 } );
 ```

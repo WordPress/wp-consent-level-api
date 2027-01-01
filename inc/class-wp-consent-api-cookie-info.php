@@ -90,15 +90,19 @@ if ( ! class_exists( 'WP_Consent_API_Cookie_Info' ) ) {
 			}
 
 			$this->registered_cookies[ $name ] = array(
-				'plugin_or_service'     => sanitize_text_field( $plugin_or_service ),
-				'category'              => wp_consent_api_check_category( $category, 'wp_add_cookie_info' ),
-				'expires'               => sanitize_text_field( $expires ),
-				'function'              => sanitize_text_field( $function ),
-				'collectedPersonalData' => sanitize_text_field( $collected_personal_data ),
-				'memberCookie'          => (bool) $member_cookie,
-				'administratorCookie'   => (bool) $administrator_cookie,
-				'domain'                => esc_url_raw( $domain ),
-				'type'                  => sanitize_text_field( $type ),
+				'plugin_or_service'       => sanitize_text_field( $plugin_or_service ),
+				'category'                => wp_consent_api_check_category( $category, 'wp_add_cookie_info' ),
+				'expires'                 => sanitize_text_field( $expires ),
+				'function'                => sanitize_text_field( $function ),
+				'collected_personal_data' => sanitize_text_field( $collected_personal_data ),
+				'member_cookie'           => (bool) $member_cookie,
+				'administrator_cookie'    => (bool) $administrator_cookie,
+				'domain'                  => esc_url_raw( $domain ),
+				'type'                    => sanitize_text_field( $type ),
+				// Deprecated since 2.2.0, kept for plugins that use the old keys.
+				'collectedPersonalData'   => sanitize_text_field( $collected_personal_data ),
+				'memberCookie'            => (bool) $member_cookie,
+				'administratorCookie'     => (bool) $administrator_cookie,
 			);
 		}
 
@@ -113,12 +117,12 @@ if ( ! class_exists( 'WP_Consent_API_Cookie_Info' ) ) {
 			$services = array();
 			$cookies  = $this->registered_cookies;
 
-			// Filter out all administratorCookie cookies.
+			// Filter out all administrator cookies.
 			if ( $skip_admin_cookies ) {
 				$cookies = array_filter(
 					$cookies,
 					static function ( $cookie ) {
-						return ! $cookie['administratorCookie'];
+						return ! $cookie['administrator_cookie'];
 					}
 				);
 			}

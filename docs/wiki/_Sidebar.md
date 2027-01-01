@@ -16,5 +16,6 @@
 - [Filters and actions](Filters-and-Actions)
 - [Cookies and multisite](Cookies-and-Multisite)
 - [API stability](API-Stability)
+- [Moving to the names of 2.2](Migrating-to-2.2)
 
 [FAQ](FAQ)

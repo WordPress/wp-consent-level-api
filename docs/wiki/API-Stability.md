@@ -35,6 +35,8 @@ A security or privacy problem can require a faster change. The changelog then sa
 2. The old name gives a notice when `WP_DEBUG` is on, and this wiki names the replacement.
 3. A major version can remove the old name, at least 12 months after the deprecation.
 
+The names that were replaced so far are on [Moving to the names of 2.2](Migrating-to-2.2).
+
 ## For contributors
 
 - Do not rename or remove anything public without these steps. Add new parameters at the end, with a default value.
@@ -42,4 +44,4 @@ A security or privacy problem can require a faster change. The changelog then sa
 - Keep PHP and JavaScript the same: the same name, the same rules for invalid input, and events under the same conditions.
 - Add a test for the old and the new name.
 
-Names that are not consistent yet stay as they are until it is clear which names WordPress core will use. That way plugins have to change only once.
+New hooks, events and variables get the prefix `wp_consent_api_`. The functions that are meant for WordPress core, such as `wp_has_consent()`, and the filters with the same name keep the prefix `wp_`.
