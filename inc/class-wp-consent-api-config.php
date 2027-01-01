@@ -45,13 +45,13 @@ if ( ! class_exists( 'WP_Consent_API_Config' ) ) {
 		 * @return array
 		 */
 		public function consent_types(): array {
-			return apply_filters(
-				'wp_consent_types',
-				array(
-					'optin',
-					'optout',
-				)
+			$types = array(
+				'optin',
+				'optout',
 			);
+			$types = wp_consent_api_apply_old_filter( 'wp_consent_types', $types, 'wp_consent_api_types' );
+
+			return apply_filters( 'wp_consent_api_types', $types );
 		}
 
 		/**
@@ -64,7 +64,7 @@ if ( ! class_exists( 'WP_Consent_API_Config' ) ) {
 		 * 'wp_consent_{blog_id}'. Single sites, the main site, subdomain sites
 		 * and mapped domains keep 'wp_consent'. A network that wants one
 		 * consent for all sites can return 'wp_consent' from the
-		 * 'wp_consent_cookie_prefix' filter.
+		 * 'wp_consent_api_cookie_prefix' filter.
 		 *
 		 * The prefix belongs to the site the visitor requested, so it does not
 		 * change inside switch_to_blog().
@@ -75,10 +75,9 @@ if ( ! class_exists( 'WP_Consent_API_Config' ) ) {
 		 * @return string
 		 */
 		public function consent_cookie_prefix(): string {
-			return apply_filters(
-				'wp_consent_cookie_prefix',
-				$this->default_cookie_prefix()
-			);
+			$prefix = wp_consent_api_apply_old_filter( 'wp_consent_cookie_prefix', $this->default_cookie_prefix(), 'wp_consent_api_cookie_prefix' );
+
+			return apply_filters( 'wp_consent_api_cookie_prefix', $prefix );
 		}
 
 		/**
@@ -145,16 +144,16 @@ if ( ! class_exists( 'WP_Consent_API_Config' ) ) {
 		 * @return array
 		 */
 		public function consent_categories(): array {
-			return apply_filters(
-				'wp_consent_categories',
-				array(
-					'functional',
-					'preferences',
-					'statistics',
-					'statistics-anonymous',
-					'marketing',
-				)
+			$categories = array(
+				'functional',
+				'preferences',
+				'statistics',
+				'statistics-anonymous',
+				'marketing',
 			);
+			$categories = wp_consent_api_apply_old_filter( 'wp_consent_categories', $categories, 'wp_consent_api_categories' );
+
+			return apply_filters( 'wp_consent_api_categories', $categories );
 		}
 
 		/**
@@ -165,24 +164,24 @@ if ( ! class_exists( 'WP_Consent_API_Config' ) ) {
 		 * @return array $consent_values
 		 */
 		public function consent_values(): array {
-			return apply_filters(
-				'wp_consent_values',
-				array(
-					'allow',
-					'deny',
-				)
+			$values = array(
+				'allow',
+				'deny',
 			);
+			$values = wp_consent_api_apply_old_filter( 'wp_consent_values', $values, 'wp_consent_api_values' );
+
+			return apply_filters( 'wp_consent_api_values', $values );
 		}
 
 		/**
-		 * Get default filterable cookie expiration.
+		 * Get default cookie expiration. Use the filter 'wp_consent_api_cookie_expiration' to change it.
 		 *
 		 * @since 1.0.0
 		 *
 		 * @return int Cookie expiration in days.
 		 */
 		public function cookie_expiration_days(): int {
-			return apply_filters( 'wp_cookie_expiration', 30 ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- This is intended for Core.
+			return wp_consent_api_apply_old_filter( 'wp_cookie_expiration', 30, 'wp_consent_api_cookie_expiration' );
 		}
 	}
 }

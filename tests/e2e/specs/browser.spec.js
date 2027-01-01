@@ -3,11 +3,7 @@ const { test, expect, CATEGORIES } = require( '../utils' );
 const results = ( page ) => page.evaluate( ( categories ) => categories.map( ( category ) => window.wp_has_consent( category ) ), CATEGORIES );
 const record = ( page ) => page.evaluate( () => {
 	window.events = [];
-	document.addEventListener( 'wp_listen_for_consent_change', ( event ) => {
-		for ( const key in event.detail ) {
-			window.events.push( [ key, event.detail[ key ] ] );
-		}
-	} );
+	document.addEventListener( 'wp_consent_api_status_change', ( event ) => window.events.push( [ event.detail.category, event.detail.value ] ) );
 	document.addEventListener( 'wp_consent_api_status_change_service', ( event ) => window.events.push( [ event.detail.service, event.detail.value ] ) );
 } );
 
@@ -90,14 +86,14 @@ for ( const [ file, params ] of [ [ 'wp-consent-api.js', { wpca_src: 1 } ], [ 'w
 				const tracked = [];
 				const check = () => tracked.push( window.wp_has_consent( 'marketing' ) );
 				// The pattern from the readme for tracking plugins.
-				if ( window.waitfor_consent_hook && typeof window.wp_consent_type === 'undefined' ) {
-					document.addEventListener( 'wp_consent_type_defined', check );
+				if ( window.wp_consent_api_waitfor_consent_hook && typeof window.wp_consent_api_type === 'undefined' ) {
+					document.addEventListener( 'wp_consent_api_type_defined', check );
 				} else {
 					check();
 				}
 				const before = tracked.length;
-				window.wp_consent_type = 'optin';
-				document.dispatchEvent( new CustomEvent( 'wp_consent_type_defined' ) );
+				window.wp_consent_api_type = 'optin';
+				document.dispatchEvent( new CustomEvent( 'wp_consent_api_type_defined' ) );
 				return [ before, ...tracked ];
 			} ) ).toEqual( [ 0, false ] );
 		} );

@@ -55,11 +55,13 @@ Registers a cookie. Call it on every request, for example on `init`.
 
 The information for one cookie, or for all cookies. An unknown name also returns all cookies.
 
+The keys are `plugin_or_service`, `category`, `expires`, `function`, `collected_personal_data`, `member_cookie`, `administrator_cookie`, `domain` and `type`. Three of them had [another name](Migrating-to-2.2) before 2.2.0.
+
 ## Other
 
-### `consent_api_registered( $plugin ): bool`
+### `wp_consent_api_registered( $plugin ): bool`
 
-Whether a plugin declared support for the API. `$plugin` is the plugin basename.
+Whether a plugin declared support for the API. `$plugin` is the plugin basename. Since 2.2.0; before, the function was called `consent_api_registered()`.
 
 ### `wp_consent_api_cookie_expiration(): int`
 

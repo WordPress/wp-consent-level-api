@@ -2,6 +2,8 @@
 
 Ask for consent before you set a cookie, use local storage or track a visitor.
 
+The JavaScript names in steps 3 and 4 need version 2.2.0 of the API. To support older versions too, see [Moving to the names of 2.2](Migrating-to-2.2).
+
 ## 1. Declare that you support the API
 
 ```php
@@ -33,8 +35,8 @@ function maybeTrack() {
 }
 
 // Wait when the consent management plugin sets the consent type in the browser.
-if ( window.waitfor_consent_hook && typeof window.wp_consent_type === 'undefined' ) {
-	document.addEventListener( 'wp_consent_type_defined', maybeTrack );
+if ( window.wp_consent_api_waitfor_consent_hook && typeof window.wp_consent_api_type === 'undefined' ) {
+	document.addEventListener( 'wp_consent_api_type_defined', maybeTrack );
 } else {
 	maybeTrack();
 }
@@ -54,16 +56,14 @@ add_action( 'wp_enqueue_scripts', function () {
 ## 4. Respond to a new choice
 
 ```js
-document.addEventListener( 'wp_listen_for_consent_change', function ( event ) {
-	for ( const category in event.detail ) {
-		if ( category !== 'statistics' ) {
-			continue;
-		}
-		if ( event.detail[ category ] === 'allow' ) {
-			startTracking();
-		} else {
-			stopTracking();
-		}
+document.addEventListener( 'wp_consent_api_status_change', function ( event ) {
+	if ( event.detail.category !== 'statistics' ) {
+		return;
+	}
+	if ( event.detail.value === 'allow' ) {
+		startTracking();
+	} else {
+		stopTracking();
 	}
 } );
 ```

@@ -20,10 +20,10 @@ In PHP, a category that is not in the list is treated as `functional`. Since 2.2
 
 ## Changing the list
 
-The `wp_consent_categories` filter changes the list in PHP:
+The `wp_consent_api_categories` filter changes the list in PHP:
 
 ```php
-add_filter( 'wp_consent_categories', function ( $categories ) {
+add_filter( 'wp_consent_api_categories', function ( $categories ) {
 	return array_values( array_diff( $categories, array( 'preferences' ) ) );
 } );
 ```

@@ -92,7 +92,7 @@ if ( ! class_exists( 'WP_Consent_API_Site_Health' ) ) {
 			}
 
 			foreach ( $plugins as $plugin ) {
-				if ( ! consent_api_registered( $plugin ) ) {
+				if ( ! wp_consent_api_registered( $plugin ) ) {
 					$not_registered[]             = $plugin;
 					$plugins_without_registration = true;
 				}

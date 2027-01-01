@@ -5,11 +5,11 @@
 | Filter | Default | Purpose |
 | --- | --- | --- |
 | `wp_get_consent_type` | `''` | The consent type: `optin` or `optout` |
-| `wp_consent_api_waitfor_consent_hook` | `false` | Tell scripts to wait for `wp_consent_type_defined` |
+| `wp_consent_api_waitfor_consent_hook` | `false` | Tell scripts to wait for `wp_consent_api_type_defined` |
 | `wp_consent_api_cookie_expiration` | `30` | Cookie lifetime in days |
 | `wp_set_consent_value` | The value | Change a value before `wp_set_consent()` stores it in PHP |
 
-`wp_cookie_expiration` also sets the lifetime. `wp_consent_api_cookie_expiration` runs after it.
+Some filters had another name before 2.2.0. The old names still work; see [Moving to the names of 2.2](Migrating-to-2.2).
 
 ## For every plugin
 
@@ -44,10 +44,10 @@ add_filter( 'wp_has_consent', function ( $has_consent, $category, $requested_by 
 
 | Filter | Default |
 | --- | --- |
-| `wp_consent_types` | `optin`, `optout` |
-| `wp_consent_categories` | The five [consent categories](Consent-Categories) |
-| `wp_consent_values` | `allow`, `deny` |
-| `wp_consent_cookie_prefix` | `wp_consent`, or `wp_consent_{blog_id}`; see [Cookies and multisite](Cookies-and-Multisite) |
+| `wp_consent_api_types` | `optin`, `optout` |
+| `wp_consent_api_categories` | The five [consent categories](Consent-Categories) |
+| `wp_consent_api_values` | `allow`, `deny` |
+| `wp_consent_api_cookie_prefix` | `wp_consent`, or `wp_consent_{blog_id}`; see [Cookies and multisite](Cookies-and-Multisite) |
 
 ## Actions
 

@@ -76,13 +76,15 @@ Code Examples
 -------------
 If you have any other code suggestions, please PR them on GitHub!
 
+The new names in these examples need version 2.2.0. The names from before that version keep working, see the [migration page](https://github.com/WordPress/wp-consent-level-api/wiki/Migrating-to-2.2).
+
 ### javascript, consent management plugin
 ```javascript
 //dynamically set consent type
-window.wp_consent_type = 'optin';
+window.wp_consent_api_type = 'optin';
 
 //dispatch event when consent type is defined
-let event = new CustomEvent('wp_consent_type_defined');
+let event = new CustomEvent('wp_consent_api_type_defined');
 document.dispatchEvent( event );
 
 //consent management plugin sets cookie when consent category value changes
@@ -92,14 +94,9 @@ wp_set_consent('marketing', 'allow');
 ### javascript, cookie placing or tracking plugin
 ```javascript
 //listen to consent change event
-document.addEventListener("wp_listen_for_consent_change", function (e) {
-  var changedConsentCategory = e.detail;
-  for (var key in changedConsentCategory) {
-    if (changedConsentCategory.hasOwnProperty(key)) {
-      if (key === 'marketing' && changedConsentCategory[key] === 'allow') {
-        console.log("just given consent, track user data")
-      }
-    }
+document.addEventListener("wp_consent_api_status_change", function (e) {
+  if (e.detail.category === 'marketing' && e.detail.value === 'allow') {
+    console.log("just given consent, track user data")
   }
 });
 
@@ -143,7 +140,7 @@ function my_set_consenttype($consenttype){
 }
 
 //filter consent categories types, example: remove the preferences category
-add_filter( 'wp_consent_categories', 'my_set_consentcategories' , 10, 1 );
+add_filter( 'wp_consent_api_categories', 'my_set_consentcategories' , 10, 1 );
 function my_set_consentcategories($consentcategories){
   return array_values( array_diff( $consentcategories, array( 'preferences' ) ) );
 }

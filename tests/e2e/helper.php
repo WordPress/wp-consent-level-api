@@ -5,9 +5,14 @@
  * Request parameters:
  * - wpca_filters: JSON object, hook name => value the filter returns.
  * - wpca_calls:   JSON list of [ function, arg, … ]. Calls the functions and
- *                 answers with { results, actions, wrong } as JSON: the fired
- *                 change actions and the functions that were used wrongly.
+ *                 answers with { results, actions, wrong, deprecated } as JSON:
+ *                 the fired change actions, the functions that were used wrongly,
+ *                 and the old names that were used, as old name => new name.
  * - wpca_switch:  blog ID; the calls run inside switch_to_blog().
+ * - wpca_personal: also registers a cookie with every optional parameter.
+ * - wpca_display: shows notices on the page; the answer is not JSON.
+ * - wpca_head:    [ 'property' or 'var', name ]: a banner script in the head that
+ *                 sets a consent type before the API loads.
  * - wpca_core:    acts as a WordPress version that has the API in core.
  *
  * @package wordpress/consent-api
@@ -25,6 +30,17 @@ if ( ! empty( $_GET['wpca_core'] ) ) {
 		return 'core';
 	}
 	function wp_add_cookie_info() {}
+}
+
+add_action( 'wp_head', function () {
+	$head = wpca_test_param( 'wpca_head' );
+	if ( $head && preg_match( '/^wp_consent_(api_)?type$/', $head[1] ) ) {
+		echo '<script>' . ( 'var' === $head[0] ? 'var ' : 'window.' ) . $head[1] . ' = "optin";</script>';
+	}
+} );
+
+function wpca_test_config( $method ) {
+	return WP_Consent_API::$config->$method();
 }
 
 function wpca_test_plugin_loaded() {
@@ -65,6 +81,14 @@ add_action( 'doing_it_wrong_run', function ( $function ) {
 	$GLOBALS['wpca_test_wrong'][] = $function;
 } );
 
+$GLOBALS['wpca_test_deprecated'] = array();
+foreach ( array( 'hook', 'function' ) as $type ) {
+	add_filter( "deprecated_{$type}_trigger_error", '__return_false' );
+	add_action( "deprecated_{$type}_run", function ( $old, $new ) {
+		$GLOBALS['wpca_test_deprecated'][ $old ] = $new;
+	}, 10, 2 );
+}
+
 add_action( 'init', function () {
 	// The plugin is not active yet while the site is installed.
 	if ( ! function_exists( 'wp_add_cookie_info' ) ) {
@@ -74,11 +98,24 @@ add_action( 'init', function () {
 	wp_add_cookie_info( '_map', 'maps', 'preferences', '1 day', 'Remember the zoom level' );
 	wp_add_cookie_info( '_map_ads', 'maps', 'marketing', '1 year', 'Show ads' );
 	wp_add_cookie_info( '_stats', 'Site Stats', 'statistics', 'Session', 'Count visits' );
+	if ( ! empty( $_GET['wpca_personal'] ) ) {
+		wp_add_cookie_info( '_personal', 'maps', 'marketing', 'Session', 'Test', 'IP address', true, true );
+	}
 	wp_add_cookie_info( '_admin', 'admin-tool', 'functional', 'Session', 'Admin only', '', false, true );
 
 	$calls = wpca_test_param( 'wpca_calls' );
 	if ( ! $calls ) {
 		return;
+	}
+
+	if ( ! empty( $_GET['wpca_display'] ) ) {
+		// Show notices on the page without a buffer, like a site with WP_DEBUG_DISPLAY.
+		ini_set( 'display_errors', '1' );
+		remove_all_filters( 'deprecated_hook_trigger_error' );
+		remove_all_filters( 'doing_it_wrong_trigger_error' );
+		while ( ob_get_level() ) {
+			ob_end_clean();
+		}
 	}
 
 	$actions = array();
@@ -107,5 +144,15 @@ add_action( 'init', function () {
 		$results[] = call_user_func_array( $function, $call );
 	}
 
-	wp_send_json( array( 'results' => $results, 'actions' => $actions, 'wrong' => $GLOBALS['wpca_test_wrong'] ) );
+	if ( ! empty( $_GET['wpca_display'] ) ) {
+		exit( 'done' );
+	}
+
+	// The plugin gives its notices on shutdown; collect them for the response.
+	foreach ( $GLOBALS['wp_filter']['shutdown']->callbacks[0] ?? array() as $callback ) {
+		call_user_func( $callback['function'] );
+	}
+	remove_all_actions( 'shutdown', 0 );
+
+	wp_send_json( array( 'results' => $results, 'actions' => $actions, 'wrong' => $GLOBALS['wpca_test_wrong'], 'deprecated' => (object) $GLOBALS['wpca_test_deprecated'] ) );
 }, 20 );
