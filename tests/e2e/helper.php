@@ -62,9 +62,13 @@ add_filter( 'wp_has_consent', function ( $has_consent, $category, $requested_by 
 add_filter( 'comment_flood_filter', '__return_false', 99 );
 add_filter( 'wp_is_comment_flood', '__return_false', 99 );
 
-function wpca_test_site_health( $active_plugins ) {
+function wpca_test_site_health( $active_plugins, $network_plugins = array() ) {
 	add_filter( 'pre_option_active_plugins', function () use ( $active_plugins ) {
 		return $active_plugins;
+	} );
+	// WordPress stores these as plugin => activation time.
+	add_filter( 'pre_site_option_active_sitewide_plugins', function () use ( $network_plugins ) {
+		return array_fill_keys( $network_plugins, 1 );
 	} );
 	$tests = apply_filters( 'site_status_tests', array( 'direct' => array(), 'async' => array() ) );
 	return call_user_func( $tests['direct']['wp-consent-api']['test'] );

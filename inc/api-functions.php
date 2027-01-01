@@ -440,6 +440,9 @@ function wp_is_service_denied( string $service, ?string $requested_by = null ): 
  * @return void
  */
 function wp_set_service_consent( string $service, bool $consented ): void { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- This is intended for Core.
+	// Choices made in this request, per cookie. $_COOKIE does not have them yet.
+	static $new_choices = array();
+
 	$service = wp_validate_consent_service( $service );
 
 	// If service is not valid, bail.
@@ -462,9 +465,13 @@ function wp_set_service_consent( string $service, bool $consented ): void { // p
 		}
 	}
 
+	$consented_services = array_replace( $consented_services, $new_choices[ $cookie_name ] ?? array() );
+
 	$previous_value                 = $consented_services[ $service ] ?? null;
 	$consented                      = (bool) $consented;
 	$consented_services[ $service ] = $consented;
+
+	$new_choices[ $cookie_name ][ $service ] = $consented;
 
 	setcookie( $cookie_name, wp_json_encode( $consented_services ), time() + $expiration, '/' );
 

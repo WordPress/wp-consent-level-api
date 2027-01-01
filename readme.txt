@@ -283,13 +283,15 @@ Cookies or any other form of local storage that can not be seen as statistics, s
 = 2.2.0 =
 * New: `wp_consent_api_status_change` action hook fires when `wp_set_consent()` changes a category in PHP
 * New: developers get a notice when a plugin uses a consent category that does not exist. The result does not change: 'functional' is still used
-* Change: `wp_set_consent()` in PHP ignores an invalid value, like the JavaScript function does. Before, it removed the stored choice
-* Change: the JavaScript event `wp_consent_api_status_change_service` fires only when the choice for a service changes, like the PHP action
 * New: the prefix of hooks, events and variables is now `wp_consent_api_` everywhere. The old names keep working and give developers a notice where possible. All names: https://github.com/WordPress/wp-consent-level-api/wiki/Migrating-to-2.2
 * New: `wp_consent_api_registered()` replaces `consent_api_registered()`
 * New: the JavaScript event `wp_consent_api_status_change` replaces `wp_listen_for_consent_change`
+* Change: `wp_set_consent()` in PHP ignores an invalid value, like the JavaScript function does. Before, it removed the stored choice
+* Change: the JavaScript event `wp_consent_api_status_change_service` fires only when the choice for a service changes, like the PHP action
+* Fix: `wp_set_service_consent()` in PHP keeps all choices when it is called for several services in one request
 * Improvement: the plugin disables itself when WordPress core has the Consent API
 * Improvement: escape plugin names in the Site Health test
+* Fix: the Site Health test includes network-activated plugins on multisite
 
 = 2.1.1 =
 Fix: on subdirectory multisite installs, consent given on one site was applied to every other site. The consent cookies of sites with their own path now use the prefix wp_consent_{blog_id}. A denial stored earlier is still respected. Visitors who accepted earlier count as not having consented on those sites until their consent management plugin passes on their choice again. To share consent across the network again, return 'wp_consent' from the wp_consent_cookie_prefix filter.

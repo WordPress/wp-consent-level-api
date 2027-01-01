@@ -81,9 +81,15 @@ if ( ! class_exists( 'WP_Consent_API_Site_Health' ) ) {
 		 * @return array $result The WP Consent API Site Health tests results.
 		 */
 		public function wp_consent_api_test() {
-			$plugins                      = get_option( 'active_plugins' );
+			$plugins                      = (array) get_option( 'active_plugins', array() );
 			$not_registered               = array();
 			$plugins_without_registration = false;
+
+			// Network-activated plugins are stored separately, with the plugin as key.
+			if ( is_multisite() ) {
+				$network_plugins = array_keys( (array) get_site_option( 'active_sitewide_plugins', array() ) );
+				$plugins         = array_unique( array_merge( $plugins, $network_plugins ) );
+			}
 
 			foreach ( $plugins as $plugin ) {
 				if ( ! wp_consent_api_registered( $plugin ) ) {
