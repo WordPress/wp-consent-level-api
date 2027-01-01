@@ -1,4 +1,4 @@
-const { test, expect, CATEGORIES } = require( '../utils' );
+const { test, expect, SINGLE, CATEGORIES, address } = require( '../utils' );
 
 const has = ( category ) => [ 'wp_has_consent', category ];
 
@@ -150,4 +150,16 @@ test( 'cookie lifetime', async ( { php, context } ) => {
 	};
 	expect( await days( {} ) ).toBe( 30 );
 	expect( await days( { wp_consent_api_cookie_expiration: 365 } ) ).toBe( 365 );
+} );
+
+test( 'cookies are Secure on HTTPS only', async ( { context } ) => {
+	const wpca_calls = JSON.stringify( [ [ 'wp_set_consent', 'marketing', 'allow' ], [ 'wp_set_service_consent', 'maps', true ] ] );
+	const secure = async ( params ) => {
+		const response = await context.request.get( address( SINGLE, { wpca_calls, ...params } ) );
+		return response.headersArray()
+			.filter( ( { name, value } ) => name.toLowerCase() === 'set-cookie' && value.startsWith( 'wp_consent_' ) )
+			.map( ( { value } ) => /;\s*secure/i.test( value ) );
+	};
+	expect( await secure( {} ) ).toEqual( [ false, false ] );
+	expect( await secure( { wpca_https: 1 } ) ).toEqual( [ true, true ] );
 } );

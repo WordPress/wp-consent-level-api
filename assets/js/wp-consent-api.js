@@ -128,7 +128,7 @@ function wp_has_service_consent(service) {
 	//Check if it's in the consented services cookie
 	let consented_services = consent_api_get_consented_services(consent_api.cookie_prefix);
 
-	if ( !consented_services.hasOwnProperty( service ) ){
+	if ( !Object.prototype.hasOwnProperty.call( consented_services, service ) ){
 		if ( consent_api_has_legacy_service_denial( service ) ) {
 			return false;
 		}
@@ -147,7 +147,7 @@ function wp_is_service_denied( service ) {
 	//Check if it's in the consented services cookie
 	let consented_services = consent_api_get_consented_services(consent_api.cookie_prefix);
 
-	if ( !consented_services.hasOwnProperty( service ) ){
+	if ( !Object.prototype.hasOwnProperty.call( consented_services, service ) ){
 		return consent_api_has_legacy_service_denial( service );
 	} else {
 		return !consented_services[service];
@@ -317,7 +317,7 @@ function consent_api_has_legacy_service_denial(service) {
 		return false;
 	}
 	let services = consent_api_get_consented_services(consent_api.legacy_cookie_prefix);
-	return services.hasOwnProperty(service) && !services[service];
+	return Object.prototype.hasOwnProperty.call(services, service) && !services[service];
 }
 
 /**

@@ -473,7 +473,7 @@ function wp_set_service_consent( string $service, bool $consented ): void { // p
 
 	$new_choices[ $cookie_name ][ $service ] = $consented;
 
-	setcookie( $cookie_name, wp_json_encode( $consented_services ), time() + $expiration, '/' );
+	setcookie( $cookie_name, wp_json_encode( $consented_services ), time() + $expiration, '/', '', is_ssl() );
 
 	// Don't trigger event if nothing changed.
 	if ( $previous_value === $consented ) {
@@ -519,7 +519,7 @@ function wp_set_consent( string $category, string $value ): void { // phpcs:igno
 	$cookie_name    = "{$prefix}_{$category}";
 	$previous_value = isset( $_COOKIE[ $cookie_name ] ) ? sanitize_text_field( wp_unslash( $_COOKIE[ $cookie_name ] ) ) : '';
 
-	setcookie( $cookie_name, $value, time() + $expiration, '/' );
+	setcookie( $cookie_name, $value, time() + $expiration, '/', '', is_ssl() );
 
 	// Don't trigger event if nothing changed.
 	if ( $previous_value === $value ) {
