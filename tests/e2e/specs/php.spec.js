@@ -61,6 +61,28 @@ test( 'the service action fires only on a change', async ( { php } ) => {
 	expect( ( await php( [ [ 'wp_set_service_consent', 'maps', false ] ] ) ).actions ).toEqual( [ [ 'maps', false ] ] );
 } );
 
+test( 'service choices made in one request are all stored', async ( { php } ) => {
+	const type = 'optin';
+	const read = [ [ 'wp_has_service_consent', 'Site Stats' ], [ 'wp_is_service_denied', 'maps' ], [ 'wp_has_service_consent', 'earlier' ] ];
+	await php( [ [ 'wp_set_service_consent', 'earlier', true ] ] );
+	const { results, actions } = await php( [
+		[ 'wp_set_service_consent', 'Site Stats', true ],
+		[ 'wp_set_service_consent', 'maps', false ],
+		...read,
+	], { type } );
+	// The new choices can be read from the next request on.
+	expect( results.slice( 2 ) ).toEqual( [ false, false, true ] );
+	expect( actions ).toEqual( [ [ 'Site Stats', true ], [ 'maps', false ] ] );
+	expect( ( await php( read, { type } ) ).results ).toEqual( [ true, true, true ] );
+} );
+
+test( 'the service action compares with earlier calls in the same request', async ( { php } ) => {
+	const allow = [ 'wp_set_service_consent', 'maps', true ];
+	const deny = [ 'wp_set_service_consent', 'maps', false ];
+	expect( ( await php( [ allow, allow ] ) ).actions ).toEqual( [ [ 'maps', true ] ] );
+	expect( ( await php( [ deny, allow ] ) ).actions ).toEqual( [ [ 'maps', false ], [ 'maps', true ] ] );
+} );
+
 test( 'the category action fires only on a change', async ( { php } ) => {
 	const set = async ( value ) => ( await php( [ [ 'wp_set_consent', 'marketing', value ] ] ) ).actions;
 	expect( await set( 'allow' ) ).toEqual( [ [ 'marketing', 'allow' ] ] );
