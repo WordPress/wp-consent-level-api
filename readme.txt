@@ -1,5 +1,5 @@
 === WP Consent API ===
-Contributors: wordpressdotorg, RogierLankhorst, xkon, aurooba, mujuonly, phpgeekdk, paapst, aahulsebos, pputzer, markwolters, szepeviktor, sjinks
+Contributors: wordpressdotorg, RogierLankhorst, xkon, aurooba, mujuonly, phpgeekdk, paapst, aahulsebos, pputzer, markwolters, szepeviktor, sjinks, jdbg
 Tags: consent, privacy, cookies, api, compliance
 Requires at least: 5.0
 License: GPL2
