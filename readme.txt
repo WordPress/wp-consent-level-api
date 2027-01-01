@@ -290,6 +290,7 @@ Cookies or any other form of local storage that can not be seen as statistics, s
 * Change: the JavaScript event `wp_consent_api_status_change_service` fires only when the choice for a service changes, like the PHP action
 * Fix: `wp_set_service_consent()` in PHP keeps all choices when it is called for several services in one request
 * Improvement: the plugin disables itself when WordPress core has the Consent API
+* Improvement: the Site Health test shows plugin names and explains what the result means
 * Improvement: escape plugin names in the Site Health test
 * Fix: the Site Health test includes network-activated plugins on multisite
 

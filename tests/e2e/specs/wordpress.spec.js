@@ -36,9 +36,11 @@ test( 'Site Health lists plugins without support', async ( { php } ) => {
 	const own = 'wp-consent-api/wp-consent-api.php';
 	expect( await health( [ own ] ) ).toMatchObject( { status: 'good', actions: '' } );
 	expect( await health( [ own, 'a/a.php' ], { 'wp_consent_api_registered_a/a.php': true } ) ).toMatchObject( { status: 'good' } );
-	const result = await health( [ own, 'a/a.php', 'b/<img>.php' ] );
+	const result = await health( [ own, 'a/a.php', 'b/<img>.php', 'hello.php' ] );
 	expect( result.status ).toBe( 'recommended' );
-	expect( result.actions ).toContain( 'a/a.php' );
+	// The name, or the file when the plugin is not found.
+	expect( result.actions ).toContain( '<li>Hello Dolly</li>' );
+	expect( result.actions ).toContain( '<li>a/a.php</li>' );
 	expect( result.actions ).toContain( 'b/&lt;img&gt;.php' );
 	expect( result.actions ).not.toContain( own );
 } );

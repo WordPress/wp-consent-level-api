@@ -115,12 +115,37 @@ if ( ! class_exists( 'WP_Consent_API_Site_Health' ) ) {
 
 			if ( $plugins_without_registration ) {
 				$result['status']      = 'recommended';
-				$result['label']       = __( 'One or more plugins are not conforming to the Consent API.', 'wp-consent-api' );
-				$result['description'] = '<span class="title">' . __( 'Not all plugins have declared to follow Consent API guidelines. Please contact the developer.', 'wp-consent-api' ) . '</span>';
-				$result['actions']     = '<p>' . implode( '<p>', array_map( 'esc_html', $not_registered ) );
+				$result['label']       = __( 'Some plugins have not declared support for the WP Consent API', 'wp-consent-api' );
+				$result['description'] = sprintf(
+					'<p>%s</p>',
+					__( 'The plugins below have not declared support. This does not mean that they break privacy rules or that your site has a problem. If one of them sets cookies or tracks visitors, you can ask its developer to support the WP Consent API.', 'wp-consent-api' )
+				);
+				$result['actions']     = '<ul><li>' . implode( '</li><li>', array_map( 'esc_html', $this->get_plugin_names( $not_registered ) ) ) . '</li></ul>';
 			}
 
 			return $result;
+		}
+
+		/**
+		 * Get the names of plugins, or the file of a plugin without a name.
+		 *
+		 * @since 2.2.0
+		 *
+		 * @param string[] $plugins The plugin basenames.
+		 * @return string[]
+		 */
+		private function get_plugin_names( array $plugins ): array {
+			if ( ! function_exists( 'get_plugins' ) ) {
+				require_once ABSPATH . 'wp-admin/includes/plugin.php';
+			}
+
+			$installed = get_plugins();
+			$names     = array();
+			foreach ( $plugins as $plugin ) {
+				$names[] = ! empty( $installed[ $plugin ]['Name'] ) ? $installed[ $plugin ]['Name'] : $plugin;
+			}
+
+			return $names;
 		}
 	}
 }
