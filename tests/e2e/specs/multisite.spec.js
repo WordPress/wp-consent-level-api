@@ -70,6 +70,12 @@ for ( const [ writer, value ] of [ [ 'PHP', encodeURIComponent( '{"maps":false,"
 	} );
 }
 
+test( 'a damaged services cookie from before 2.1.1 does not break the functions', async ( { setCookies, open, page } ) => {
+	await setCookies( { wp_consent_consented_services: '{"hasOwnProperty":1,"maps":false}' } );
+	await open( { url: TWO, type: 'optout' } );
+	expect( await page.evaluate( () => [ window.wp_is_service_denied( 'maps' ), window.wp_is_service_denied( 'unknown' ) ] ) ).toEqual( [ true, false ] );
+} );
+
 test( 'Site Health checks network-activated plugins', async ( { php } ) => {
 	const health = async ( plugins, network, filters ) => ( await php( [ [ 'wpca_test_site_health', plugins, network ] ], { url: MULTI, filters } ) ).results[ 0 ];
 	const own = 'wp-consent-api/wp-consent-api.php';

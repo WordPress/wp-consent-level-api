@@ -80,6 +80,14 @@ for ( const [ file, params ] of [ [ 'wp-consent-api.js', { wpca_src: 1 } ], [ 'w
 			}
 		} );
 
+		test( 'a service named like an object method does not break the functions', async ( { open, page, setCookies } ) => {
+			await setCookies( { wp_consent_consented_services: '{"hasOwnProperty":1,"maps":true}' } );
+			await open( { type: 'optin', ...params } );
+			expect( await page.evaluate( () => [
+				window.wp_has_service_consent( 'maps' ), window.wp_is_service_denied( 'maps' ), window.wp_has_service_consent( 'unknown' ),
+			] ) ).toEqual( [ true, false, false ] );
+		} );
+
 		test( 'the consent type can be set in the browser', async ( { open, page } ) => {
 			await open( { filters: { wp_consent_api_waitfor_consent_hook: true }, ...params } );
 			expect( await page.evaluate( () => {

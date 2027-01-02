@@ -13,6 +13,7 @@
  * - wpca_display: shows notices on the page; the answer is not JSON.
  * - wpca_head:    [ 'property' or 'var', name ]: a banner script in the head that
  *                 sets a consent type before the API loads.
+ * - wpca_https:   acts as a request over HTTPS.
  * - wpca_core:    acts as a WordPress version that has the API in core.
  *
  * @package wordpress/consent-api
@@ -22,6 +23,10 @@
 
 function wpca_test_param( $name ) {
 	return isset( $_GET[ $name ] ) ? json_decode( wp_unslash( $_GET[ $name ] ), true ) : array();
+}
+
+if ( ! empty( $_GET['wpca_https'] ) ) {
+	$_SERVER['HTTPS'] = 'on';
 }
 
 // Must-use plugins load before the plugin, like core does.
