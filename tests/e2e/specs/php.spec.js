@@ -90,6 +90,15 @@ test( 'the category action fires only on a change', async ( { php } ) => {
 	expect( await set( 'deny' ) ).toEqual( [ [ 'marketing', 'deny' ] ] );
 } );
 
+test( 'the category action compares with earlier calls in the same request', async ( { php, cookies } ) => {
+	const allow = [ 'wp_set_consent', 'marketing', 'allow' ];
+	const deny = [ 'wp_set_consent', 'marketing', 'deny' ];
+	expect( ( await php( [ deny, deny ] ) ).actions ).toEqual( [ [ 'marketing', 'deny' ] ] );
+	// The visitor already has a cookie with 'deny' here.
+	expect( ( await php( [ allow, deny ] ) ).actions ).toEqual( [ [ 'marketing', 'allow' ], [ 'marketing', 'deny' ] ] );
+	expect( await cookies() ).toEqual( { wp_consent_marketing: 'deny' } );
+} );
+
 test( 'an invalid value keeps the stored choice', async ( { php, cookies } ) => {
 	await php( [ [ 'wp_set_consent', 'marketing', 'deny' ] ] );
 	expect( ( await php( [ [ 'wp_set_consent', 'marketing', 'invalid' ] ] ) ).actions ).toEqual( [] );
