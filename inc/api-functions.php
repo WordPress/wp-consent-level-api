@@ -504,6 +504,9 @@ function wp_consent_api_cookie_expiration(): int { // phpcs:ignore WordPress.Nam
  * @return void
  */
 function wp_set_consent( string $category, string $value ): void { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- This is intended for Core.
+	// Choices made in this request, per cookie. $_COOKIE does not have them yet.
+	static $new_choices = array();
+
 	$value = apply_filters( 'wp_set_consent_value', $value ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- This is intended for Core.
 
 	$category = wp_consent_api_check_category( $category, __FUNCTION__ );
@@ -517,7 +520,7 @@ function wp_set_consent( string $category, string $value ): void { // phpcs:igno
 	$expiration     = wp_consent_api_cookie_expiration() * DAY_IN_SECONDS;
 	$prefix         = WP_Consent_API::$config->consent_cookie_prefix();
 	$cookie_name    = "{$prefix}_{$category}";
-	$previous_value = isset( $_COOKIE[ $cookie_name ] ) ? sanitize_text_field( wp_unslash( $_COOKIE[ $cookie_name ] ) ) : '';
+	$previous_value = $new_choices[ $cookie_name ] ?? ( isset( $_COOKIE[ $cookie_name ] ) ? sanitize_text_field( wp_unslash( $_COOKIE[ $cookie_name ] ) ) : '' );
 
 	setcookie( $cookie_name, $value, time() + $expiration, '/' );
 
@@ -525,6 +528,8 @@ function wp_set_consent( string $category, string $value ): void { // phpcs:igno
 	if ( $previous_value === $value ) {
 		return;
 	}
+
+	$new_choices[ $cookie_name ] = $value;
 
 	/**
 	 * Fires when the choice for a consent category changed in PHP.
